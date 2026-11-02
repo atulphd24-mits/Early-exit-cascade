@@ -1,0 +1,5 @@
+# Sensitivity: post-close grace period of 30 s (main uses 5 s).
+extends: cic2017_main.yaml
+
+flows:
+  post_close_grace_s: 30

@@ -1,0 +1,12 @@
+# Main CIC-IDS2017 experiment: within-day time blocks.
+# Labels: BCCC-CIC-IDS-2017 re-labelled flows (no Engelen et al. CSVs available).
+# Data copied from /home/ccc/jupyter/Datasets/BCCC-CIC-IDS2017-PCAP (CIFS share) to the local disk.
+extends: base.yaml
+dataset: cic2017
+
+paths:
+  pcap_dir: data/raw/cic2017
+  labels: data/raw/cic2017/BCCC-CIC-IDS-2017-CSV
+
+labels:
+  benign_label: Benign

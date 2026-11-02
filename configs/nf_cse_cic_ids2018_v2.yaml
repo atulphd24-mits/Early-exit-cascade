@@ -1,0 +1,6 @@
+# Flow-level stress test (Milestone 8, item 3) on NF-CSE-CIC-IDS2018-v2. Set paths/netflow.path to the download folder.
+extends: base.yaml
+dataset: nf_cse_cic_ids2018_v2
+
+netflow:
+  path: /home/ccc/jupyter/Datasets/NF-CSE-CIC-IDS2018-v2

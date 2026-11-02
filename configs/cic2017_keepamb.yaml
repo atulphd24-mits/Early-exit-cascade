@@ -1,0 +1,7 @@
+# Main results WITHOUT the ambiguous-label exclusion (the 207 benign-labelled flows touching the
+# attacker NAT 172.16.0.1 inside attack windows are kept as benign).
+extends: cic2017_main.yaml
+
+labels:
+  ambiguous:
+    drop: false

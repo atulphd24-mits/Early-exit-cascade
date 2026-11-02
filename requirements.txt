@@ -1,0 +1,16 @@
+# Core pipeline is CPU-only. Exact resolved versions are frozen in requirements.lock.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+lightgbm==4.7.0
+scikit-learn==1.9.1
+pandas==3.0.6
+pyarrow==25.0.0
+polars
+numpy
+scipy
+dpkt
+pyyaml==6.0.3
+matplotlib
+tqdm
+tabulate
+pytest

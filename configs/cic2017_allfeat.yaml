@@ -1,0 +1,7 @@
+# Reference (option A): every feature, including the host fingerprints (TCP window, header
+# length, IP-length sizes) that identify CIC-IDS2017's attacker machine. Upper reference only;
+# the main results use the host-agnostic set (cic2017_main).
+extends: cic2017_main.yaml
+
+features:
+  set: all

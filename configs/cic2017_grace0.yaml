@@ -1,0 +1,9 @@
+# Before option B: no post-close grace (CICFlowMeter behaviour, every late packet is its own
+# flow) and teardown fragments kept. Reproduces the original Milestone 3-4 results.
+extends: cic2017_main.yaml
+
+flows:
+  post_close_grace_s: 0
+
+fragments:
+  drop: false

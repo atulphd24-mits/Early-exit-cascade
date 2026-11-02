@@ -1,0 +1,136 @@
+# Defaults shared by every experiment; experiment configs set `extends: base.yaml` and override.
+seed: 42
+dataset: cic2017
+
+paths:
+  pcap_dir: null
+  labels: null              # directory or glob of label CSVs
+  processed: data/processed
+  results: results
+
+flows:
+  k_max: 20                 # Stage 1 scores after packets 1..k_max
+  # CICFlowMeter semantics, so our flows line up with the label rows:
+  idle_timeout_s: 120
+  active_timeout_s: 120     # CICFlowMeter's "flow timeout" counts from the first packet
+  tcp_termination: rst_or_bidir_fin   # none | fin | rst_or_bidir_fin; pick by label match rate
+  n_workers: 5              # one process per capture file
+  post_close_grace_s: 5     # late packets within this time after FIN/RST join the closed flow (0 = CICFlowMeter)
+
+fragments:                  # residual teardown fragments (src/data/fragments.py)
+  max_pkts: 3
+  drop: true
+
+labels:
+  tolerance_s: 5.0          # start-time tolerance (Friday check: 1 s and 2 s give the same matches)
+  inherit_by_key: true      # unmatched flows take their 5-tuple's label if unambiguous
+  benign_label: BENIGN      # compared case-insensitively
+  attempted: drop           # drop | benign | attack (Engelen "Attempted" flows)
+  ambiguous:                # benign-labelled flows touching an attacker address inside an attack window
+    attacker_ips: [172.16.0.1]   # CIC-IDS2017 attacker NAT address
+    drop: true              # src/data/ambiguous.py; false = cic2017_keepamb
+
+features:
+  use_dst_port: false       # known shortcut on CIC-IDS2017; ablation only
+  set: host_agnostic        # host_agnostic (main, option B) | all (reference: cic2017_allfeat)
+  drop: []                  # extra feature columns to remove
+
+splits:
+  protocol: within_day_blocks
+  fractions: {train: 0.6, val: 0.1, calib: 0.1, test: 0.2}
+  embargo_s: 60              # stops early once 5% of the next block is dropped
+  episode_gap_s: 600        # attack flows of one family closer than this form one episode
+  # tz_offset_h: defaults to the label join's clock offset, so "day" means local capture day
+
+conformal:
+  alpha: 0.01               # cascade-wide false-alarm budget
+  delta: 0.05               # miss budget for the "dismiss" exit
+  allocation: uniform       # uniform | front | back | crc
+  alpha_stage2_share: 0.5   # share of alpha reserved for Stage 2
+  ties: random              # none | lex | random (smoothed conformal p-values, seeded per run)
+  rolling_window: 50000     # recent labelled flows per class (>= 1/alpha_k benign needed); null = off
+  label_delay_s: 300        # analyst labels arrive 5 min after a flow ends
+
+stage1:
+  modes: [per_k]            # per_k approved as the main variant (single compared in Milestone 3)
+  params:                   # LightGBM; training threads only - inference is timed with 1 thread
+    n_estimators: 2000
+    learning_rate: 0.05
+    num_leaves: 63
+    min_child_samples: 50
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    n_jobs: 16
+  early_stopping: 50        # rounds without val logloss improvement
+  min_per_family: 5000      # rare families keep all their rows
+  per_k:  {train_cap: 400000, val_cap: 100000}   # rows per k
+  single: {train_cap: 100000, val_cap: 25000}    # rows per k, pooled over k = 1..20
+
+m5:                         # Milestone 5: cascade-wide false-alarm control
+  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]
+  ref_fraction: 0.5         # CRC: share of calibration flows used as the p-value reference (rest = risk set)
+  refit_s: 600              # drift-aware CRC: refit lambda every 10 minutes of traffic
+  window: 50000             # crc_rolling: most recent labelled benign flows
+  half_life_s: 3600         # crc_weighted: weight halves every hour of label age
+
+m6:                         # Milestone 6: alert deduplication and correlation
+  methods: [crc_weighted, crc_rolling, union]
+  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]   # full sweep; 0.1% = Paper 2 headline, 1% = guarantee check
+  windows_s: [0, 10, 60, 300, 3600]   # 0 = no correlation (every alert is an incident)
+  type_head: {cap_per_k: 20000, min_per_family: 1500, early_stopping: 30}
+
+online:                     # ACI / conformal PID on the cascade lambda (src/conformal/online.py)
+  gamma: 0.1                # ACI step on log(lambda) per update, error normalised by alpha
+  kp: 0.2
+  ki: 0.05
+  i_max: 20.0
+
+netflow:                    # flow-level stress test on NetFlow v2 (src/eval/netflow_eval.py)
+  path: null
+  train_cap: 2000000
+  n_periods: 10             # test split cut into 10 contiguous periods (time or row order)
+  heuristic_sweep: [0.5, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999]
+  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]
+  online_updates: 200       # ACI updates over the test stream
+  delay_blocks: [1, 6]      # analyst delay in updates (flow-count clock when there is no timestamp)
+
+loao:
+  alphas: [0.001, 0.01]     # budgets for the Stage 2 component comparison on held-out families
+
+m7:                         # Milestone 7: baselines and ablations
+  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]
+  fixed_k: [3, 5, 10]
+  heuristic: [[0.9, 0.1], [0.99, 0.01]]   # [alert if p >=, dismiss if p <=]
+  heuristic_stage2: 0.5
+  heuristic_sweep: [0.9, 0.95, 0.98, 0.99, 0.995, 0.999]   # alert if p >= h, dismiss if p <= 1 - h
+  test_days: 5
+  deep: [attention_rnn, small_transformer]   # GPU hooks (src/baselines/deep); skipped until implemented
+
+stage2:
+  input: full_flow          # full_flow (decides at flow end); prefix option reserved
+  k2: 64
+  stage1_mode: per_k        # which Stage 1 decides what gets escalated
+  params:                   # LightGBM on host-agnostic full-flow features
+    n_estimators: 2000
+    learning_rate: 0.05
+    num_leaves: 63
+    min_child_samples: 50
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    n_jobs: 16
+  early_stopping: 50
+  autoencoder: {hidden: 64, bottleneck: 16, epochs: 30, batch_size: 1024, lr: 0.001, patience: 4, threads: 16}
+  ae_train_cap: 300000      # benign train flows for the autoencoder
+  fusion: stacking          # stacking | weighted
+  weight: 0.7               # LightGBM weight for fusion: weighted
+
+timing:
+  n_jobs: 1
+  idle_load: 2.0            # run counts as "idle" if the 1-min load stays below this (our own job adds ~1)
+  start_below_load: 1.0     # scripts/run_timing_when_idle.sh starts only below this load
+  replay_alpha: 0.01
+  alphas: [0.001, 0.01]
+  n_latency: 2000           # single-flow model calls per latency estimate
+  n_cost_flows: 1500        # flows sampled for the per-part CPU costs

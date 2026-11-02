@@ -1,0 +1,6 @@
+# Flow-level stress test (Milestone 8, item 3) on NF-ToN-IoT-v2. Set paths/netflow.path to the download folder.
+extends: base.yaml
+dataset: nf_ton_iot_v2
+
+netflow:
+  path: /home/ccc/jupyter/Datasets/NF-ToN-IoT-v2

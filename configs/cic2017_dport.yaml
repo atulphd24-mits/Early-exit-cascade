@@ -1,0 +1,6 @@
+# Port ablation contrast: the main Stage 1 has never used ports (use_dst_port false, no src port,
+# no port-derived features). This run ADDS the destination port to Stage 1 to measure what it buys.
+extends: cic2017_main.yaml
+
+features:
+  use_dst_port: true
