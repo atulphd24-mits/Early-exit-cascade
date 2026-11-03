@@ -24,15 +24,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # CPU-only 
 
 Splits are always time-ordered and never random. Inference is timed with `n_jobs=1`.
 
-## Open decisions
+## Design decisions
 
-These are to be settled before Milestone 2:
+These were open before Milestone 2 and are now settled (see `configs/base.yaml`, `configs/cic2017_main.yaml`):
 
-- Split protocol: within-day time blocks, or strict day order
-- The dismiss-exit miss budget delta
-- Stage 2 input for long flows: the full flow, or a K2-packet prefix
-- A multi-class type head for correlation
-- The label source: Engelen et al., or BCCC
+- Split protocol: within-day time blocks (`splits.protocol: within_day_blocks`), 60/10/10/20, 60 s embargo
+- The dismiss-exit miss budget: delta = 0.05
+- Stage 2 input for long flows: the full flow (`stage2.input: full_flow`); the K2-packet prefix is reserved
+- A multi-class type head for correlation: yes (`src/models/type_head.py`, used by Milestone 6)
+- The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
 
 ## Results layout: two papers
 
