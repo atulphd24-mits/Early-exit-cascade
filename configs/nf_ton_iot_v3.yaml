@@ -1,0 +1,6 @@
+# Flow-level stress test (Milestone 8, item 3) on NF-ToN-IoT-v3. v3 has FLOW_START_MILLISECONDS, so the split is time-ordered.
+extends: base.yaml
+dataset: nf_ton_iot_v3
+
+netflow:
+  path: /home/ccc/jupyter/Datasets/NF-ToN-IoT-v3
