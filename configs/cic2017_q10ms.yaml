@@ -1,0 +1,5 @@
+# Paper 3 timing ablation: main experiment with feature set host_agnostic_q10ms (src/data/prefix_features.py).
+extends: cic2017_main.yaml
+
+features:
+  set: host_agnostic_q10ms

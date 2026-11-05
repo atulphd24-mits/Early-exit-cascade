@@ -1,3 +1,4 @@
+import dpkt
 import numpy as np
 import pandas as pd
 
@@ -81,3 +82,25 @@ def test_grace_expiry_and_new_syn(tmp_path):
     assert list(df.n_pkts) == [4, 2, 1]
     assert list(df.late_pkts) == [1, 0, 0]
     assert list(df.end_reason) == ["rst", "rst", "eof"]
+
+
+def _udp_frame(payload, sport=5000):
+    udp = dpkt.udp.UDP(sport=sport, dport=53, data=payload)
+    udp.ulen = len(udp)
+    ip = dpkt.ip.IP(src=b"\x0a\x00\x00\x01", dst=b"\x0a\x00\x00\x02", p=17, data=udp, id=7)
+    ip.len = len(ip)
+    return bytes(dpkt.ethernet.Ethernet(src=b"\x02" * 6, dst=b"\x04" * 6, type=0x0800, data=ip))
+
+
+def test_dedup_drops_only_close_identical_frames(tmp_path):
+    path = tmp_path / "dup.pcap"
+    with open(path, "wb") as f:
+        w = dpkt.pcap.Writer(f)
+        w.writepkt(_udp_frame(b"query"), 100.000000)
+        w.writepkt(_udp_frame(b"query"), 100.000005)   # mirror copy: dropped
+        w.writepkt(_udp_frame(b"query"), 100.500000)   # same bytes 0.5 s later, a resend: kept
+        w.writepkt(_udp_frame(b"other"), 100.500010)   # different bytes: kept
+    raw, _ = _flows(path, tmp_path)
+    dd, rep = _flows(path, tmp_path, dedup_window_us=100)
+    assert raw["n_pkts"].sum() == 4 and dd["n_pkts"].sum() == 3
+    assert rep["duplicate_frames_dropped"] == 1

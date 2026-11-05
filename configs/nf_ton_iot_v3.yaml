@@ -3,4 +3,4 @@ extends: base.yaml
 dataset: nf_ton_iot_v3
 
 netflow:
-  path: /home/ccc/jupyter/Datasets/NF-ToN-IoT-v3
+  path: data/raw/netflow/NF-ToN-IoT-v3

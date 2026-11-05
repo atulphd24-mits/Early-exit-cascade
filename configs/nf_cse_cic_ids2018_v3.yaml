@@ -3,4 +3,4 @@ extends: base.yaml
 dataset: nf_cse_cic_ids2018_v3
 
 netflow:
-  path: /home/ccc/jupyter/Datasets/NF-CSE-CIC-IDS2018-v3
+  path: data/raw/netflow/NF-CSE-CIC-IDS2018-v3

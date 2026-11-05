@@ -1,0 +1,5 @@
+# Duplicate frames dropped and every time-derived feature removed.
+extends: cic2017_dedup.yaml
+
+features:
+  set: host_agnostic_notiming

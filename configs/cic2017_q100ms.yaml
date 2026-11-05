@@ -1,0 +1,6 @@
+# Paper 3 timing ablation: timing floored to 100 ms, above typical internet RTT (benign k=2 gap median
+# is 22 ms), so LAN vs internet position is hidden. q1ms and q10ms leave that signal intact.
+extends: cic2017_main.yaml
+
+features:
+  set: host_agnostic_q100ms

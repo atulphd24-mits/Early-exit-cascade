@@ -42,6 +42,8 @@ def data_dir(cfg: dict) -> str:
     (CICFlowMeter behaviour) keeps the original folder name."""
     grace = cfg["flows"].get("post_close_grace_s", 0) or 0
     tag = cfg["dataset"] + (f"_g{grace:g}" if grace else "")
+    dedup = cfg["flows"].get("dedup_window_us", 0)
+    tag += f"_dd{dedup:g}" if dedup else ""   # duplicate-frame removal is a separate flow table too
     return os.path.join(cfg["paths"]["processed"], tag)
 
 

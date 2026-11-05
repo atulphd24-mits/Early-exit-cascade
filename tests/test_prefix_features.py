@@ -1,6 +1,8 @@
 import numpy as np
+import pandas as pd
 
-from src.data.prefix_features import prefix_features
+from src.data.prefix_features import is_ff_timing, is_timing, prefix_features
+from src.models.stage2_hybrid import stage2_features
 
 K = 20
 
@@ -77,3 +79,46 @@ def test_full_flow_host_agnostic_columns():
             "ff_fwd_init_win", "ff_fwd_payload_mean", "ff_iat_mean", "ff_fwd_syn", "src_ip"]
     assert full_flow_columns(cols, "host_agnostic") == [
         "ff_fwd_payload_bytes", "ff_fwd_payload_mean", "ff_iat_mean", "ff_fwd_syn"]
+
+
+def _timing_case(n=50, seed=3):
+    rng = np.random.default_rng(seed)
+    return _random_arrays(n, rng), np.full(n, K), np.full(n, 6)
+
+
+def test_notiming_removes_every_time_feature_and_nothing_else():
+    arrays, n_pkts, proto = _timing_case()
+    base, _ = prefix_features(arrays, n_pkts, proto, 5, feature_set="host_agnostic")
+    drop, _ = prefix_features(arrays, n_pkts, proto, 5, feature_set="host_agnostic_notiming")
+    gone = set(base.columns) - set(drop.columns)
+    assert gone == {c for c in base.columns if is_timing(c)} and gone
+    assert not [c for c in drop.columns if "iat" in c or "dur" in c or "per_s" in c]
+    assert base[drop.columns].equals(drop)
+
+
+def test_quantised_timing_hides_lan_rtt_but_keeps_coarse_gaps():
+    arrays, n_pkts, proto = _timing_case(2)
+    t = np.zeros((2, K))
+    t[0, 1:], t[1, 1:] = 50.0, 440.0            # attacker vs benign RTT in microseconds
+    t[:, 2:] += 25_000.0                        # application-scale gap, same in both flows
+    arrays["t"], before = t, t.copy()
+    q, _ = prefix_features(arrays, n_pkts, proto, 3, feature_set="host_agnostic_q1ms")
+    raw, _ = prefix_features(arrays, n_pkts, proto, 3, feature_set="host_agnostic")
+    assert raw["pos_iat_2"].iloc[0] != raw["pos_iat_2"].iloc[1]
+    assert q["pos_iat_2"].iloc[0] == q["pos_iat_2"].iloc[1] == 0
+    assert q["pos_iat_3"].iloc[0] == q["pos_iat_3"].iloc[1] == 25_000
+    assert np.array_equal(arrays["t"], before)  # decision times read this array: it must stay exact
+
+
+def test_stage2_timing_sets():
+    rng = np.random.default_rng(0)
+    cols = ["ff_duration_us", "ff_iat_min", "ff_fwd_iat_mean", "ff_active_mean", "ff_idle_max",
+            "ff_fwd_pkts", "ff_bwd_pkts", "ff_fwd_payload_bytes", "ff_bwd_payload_bytes"]
+    df = pd.DataFrame(rng.integers(1, 90_000, (20, len(cols))).astype(float), columns=cols).assign(proto=6)
+    base = stage2_features(df, "host_agnostic")
+    drop = stage2_features(df, "host_agnostic_notiming")
+    assert not [c for c in drop.columns if is_ff_timing(c) or c.endswith("_per_s")]
+    assert {"ff_fwd_pkts", "ff_bwd_fwd_payload", "ff_fwd_frac", "proto"} <= set(drop.columns)
+    q = stage2_features(df, "host_agnostic_q10ms")
+    assert list(q.columns) == list(base.columns)
+    assert (q["ff_iat_min"] % 10_000 == 0).all() and q["ff_fwd_pkts"].equals(base["ff_fwd_pkts"])

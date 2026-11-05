@@ -17,6 +17,32 @@ import pandas as pd
 from src.data.pcap_flows import FLAG_NAMES
 
 
+# Timing ablations (Paper 3): "drop" removes every time-derived feature; an integer floors timing to
+# that many microseconds, which hides sub-millisecond RTT (the attacker's LAN position) but keeps
+# application-scale timing. Only features change: decision times still use the true timestamps.
+TIMING_SETS = {"host_agnostic_notiming": ("host_agnostic", "drop"),
+               "host_agnostic_q1ms": ("host_agnostic", 1_000),
+               "host_agnostic_q10ms": ("host_agnostic", 10_000),
+               "host_agnostic_q100ms": ("host_agnostic", 100_000)}
+TIMING_PREFIXES = ("iat_", "pos_iat_")
+TIMING_COLUMNS = ("duration_us", "pkts_per_s", "pay_per_s")
+
+
+def split_feature_set(feature_set):
+    """(base feature set, timing treatment): treatment is None, "drop" or a quantum in microseconds."""
+    return TIMING_SETS.get(feature_set, (feature_set, None))
+
+
+def is_timing(column):
+    return column.startswith(TIMING_PREFIXES) or column in TIMING_COLUMNS
+
+
+def is_ff_timing(column):
+    """Stage 2 full-flow columns measured in time (rates are derived in stage2_features)."""
+    return (column == "ff_duration_us" or column.startswith(("ff_iat_", "ff_active_", "ff_idle_"))
+            or "_iat_" in column)
+
+
 def _masked_stats(x, mask, prefix):
     if x.shape[1] == 0:  # e.g. inter-arrival gaps at k = 1
         nan = np.full(x.shape[0], np.nan)
@@ -50,6 +76,7 @@ def prefix_features(arrays, n_pkts, proto, k, dst_port=None, feature_set="all"):
     arrays: {field: (n, K_MAX)} from packet_arrays; n_pkts, proto: (n,).
     Returns (features DataFrame, row index into the input) for the flows with n_pkts >= k.
     """
+    feature_set, timing = split_feature_set(feature_set)
     rows = np.flatnonzero(np.asarray(n_pkts) >= k)
     k_max = arrays["t"].shape[1]
     a = {name: v[rows, :k] for name, v in arrays.items()}
@@ -69,7 +96,7 @@ def prefix_features(arrays, n_pkts, proto, k, dst_port=None, feature_set="all"):
     f.update({k_: v for k_, v in _masked_stats(a["hdr"], mask, "hdr_all").items()
               if k_.endswith(("_mean", "_max"))})
 
-    t = a["t"]
+    t = a["t"] if not isinstance(timing, int) else a["t"] // timing * timing
     dur = t[:, k - 1] - t[:, 0]
     f["duration_us"] = dur
     gaps = np.diff(t, axis=1) if k > 1 else np.zeros((n, 0))
@@ -113,6 +140,8 @@ def prefix_features(arrays, n_pkts, proto, k, dst_port=None, feature_set="all"):
         out = out[host_agnostic(out.columns)]
     elif feature_set != "all":
         raise ValueError(f"unknown feature_set {feature_set}")
+    if timing == "drop":
+        out = out[[c for c in out.columns if not is_timing(c)]]
     return out, rows
 
 
@@ -132,7 +161,10 @@ def host_agnostic(columns):
 def full_flow_columns(columns, feature_set="all"):
     """Stage 2 full-flow feature columns (written by pcap_flows), excluding identifiers.
     host_agnostic drops IP-length sizes/bytes, header bytes and TCP windows (payload_bytes stay)."""
+    feature_set, timing = split_feature_set(feature_set)
     cols = [c for c in columns if c.startswith("ff_")]
     if feature_set == "host_agnostic":
         cols = [c for c in cols if not any(p in c for p in FF_FINGERPRINT) or c.endswith("_payload_bytes")]
+    if timing == "drop":
+        cols = [c for c in cols if not is_ff_timing(c)]
     return cols

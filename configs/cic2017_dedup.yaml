@@ -1,0 +1,6 @@
+# Sensitivity run: main experiment with capture-side duplicate frames removed at parse time.
+# Byte-identical frames ~5 us apart occur on internal traffic (about 40% of DNS packets), not on attacks.
+extends: cic2017_main.yaml
+
+flows:
+  dedup_window_us: 100

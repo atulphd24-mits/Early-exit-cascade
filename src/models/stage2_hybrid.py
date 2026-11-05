@@ -19,14 +19,19 @@ import pandas as pd
 import torch
 from sklearn.linear_model import LogisticRegression
 
-from src.data.prefix_features import full_flow_columns
+from src.data.prefix_features import full_flow_columns, is_ff_timing, split_feature_set
 from src.models.autoencoder import BenignAutoencoder
 
 
 def stage2_features(df, feature_set="host_agnostic"):
+    timing = split_feature_set(feature_set)[1]
     cols = full_flow_columns(df.columns, feature_set)
     X = df[cols].astype(np.float32).copy()
     dur = df["ff_duration_us"].to_numpy(np.float64)
+    if isinstance(timing, int):   # full-flow statistics have no packet times left, so floor the values
+        dur = np.floor(dur / timing) * timing
+        for c in filter(is_ff_timing, cols):
+            X[c] = (np.floor(df[c].to_numpy(np.float64) / timing) * timing).astype(np.float32)
     n = (df["ff_fwd_pkts"] + df["ff_bwd_pkts"]).to_numpy(np.float64)
     pay = (df["ff_fwd_payload_bytes"] + df["ff_bwd_payload_bytes"]).to_numpy(np.float64)
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -35,6 +40,8 @@ def stage2_features(df, feature_set="host_agnostic"):
         X["ff_bwd_fwd_payload"] = np.where(df["ff_fwd_payload_bytes"] > 0,
                                            df["ff_bwd_payload_bytes"] / df["ff_fwd_payload_bytes"], np.nan)
         X["ff_fwd_frac"] = df["ff_fwd_pkts"] / n
+    if timing == "drop":
+        X = X.drop(columns=["ff_pkts_per_s", "ff_payload_per_s"])
     X["proto"] = df["proto"].astype(np.float32)
     return X
 

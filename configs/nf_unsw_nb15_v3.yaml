@@ -3,4 +3,4 @@ extends: base.yaml
 dataset: nf_unsw_nb15_v3
 
 netflow:
-  path: /home/ccc/jupyter/Datasets/NF-UNSW-NB15-v3
+  path: data/raw/netflow/NF-UNSW-NB15-v3
