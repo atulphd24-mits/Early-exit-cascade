@@ -11,7 +11,9 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.eval.objectives import read_results, write_results  # noqa: E402
 
-VARIANTS = ["cic2017_main", "cic2017_q1ms", "cic2017_q10ms", "cic2017_q100ms", "cic2017_notiming"]
+VARIANTS = ["cic2017_main", "cic2017_q1ms", "cic2017_q10ms", "cic2017_q100ms", "cic2017_notiming",
+            # duplicate frames removed: its own flow table, so compare these three with each other
+            "cic2017_dedup", "cic2017_dedup_q100ms", "cic2017_dedup_notiming"]
 METRICS = ["detection", "episode_detection", "false_alerts_per_day", "f1", "ttd_flow_median_s", "ttd_flow_p90_s",
            "episode_ttd_median_s", "episode_ttd_max_s", "packets_mean", "packets_mean_attack", "exit_stage1_fraction"]
 
