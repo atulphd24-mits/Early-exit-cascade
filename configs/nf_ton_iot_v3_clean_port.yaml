@@ -1,0 +1,6 @@
+# Label-noise sensitivity on NF-ToN-IoT-v3 (targeted): benign flows are dropped only when host, day and
+# destination port all match that host's attack flows.
+extends: nf_ton_iot_v3.yaml
+
+netflow:
+  drop_benign_attacker_days: host_day_port

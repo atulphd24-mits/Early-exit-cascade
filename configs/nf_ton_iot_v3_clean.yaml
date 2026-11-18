@@ -1,0 +1,6 @@
+# Label-noise sensitivity on NF-ToN-IoT-v3 (upper bound): every benign flow from a host on a day it sent
+# attack flows is dropped, its genuine benign traffic included (58% of benign).
+extends: nf_ton_iot_v3.yaml
+
+netflow:
+  drop_benign_attacker_days: host_day

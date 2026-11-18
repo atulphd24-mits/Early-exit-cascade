@@ -58,6 +58,24 @@ def ordered_split(df, fractions=(0.6, 0.1, 0.1, 0.2)):
     return split, order_key, basis
 
 
+def drop_benign_attacker_days(df, by_port=False):
+    """Label-noise sensitivity: drop benign flows whose source address sent attack flows on the same
+    (UTC) day; with by_port, only those to a destination port it attacked that day. On NF-ToN-IoT-v3
+    such "benign" flows hit the attacked services (HTTP, FTP) during the password / XSS campaigns and
+    score like those attacks. Without by_port the rule also drops the hosts' genuine benign traffic.
+    Needs a timestamp column."""
+    tcol = next((c for c in TIME_COLS if c in df.columns), None)
+    if tcol is None:
+        raise ValueError("drop_benign_attacker_days needs a flow timestamp (NetFlow v3)")
+    day = df[tcol].to_numpy() // 86_400_000
+    host_day = pd.Series(df["IPV4_SRC_ADDR"].astype(str).to_numpy()) + "|" + pd.Series(day).astype(str)
+    if by_port:
+        host_day += "|" + pd.Series(df["L4_DST_PORT"].astype(str).to_numpy())
+    attack = df["Label"].astype(int).to_numpy() == 1
+    drop = ~attack & host_day.isin(set(host_day[attack])).to_numpy()
+    return df[~drop].reset_index(drop=True), int(drop.sum())
+
+
 def features(df):
     cols = [c for c in df.columns if c not in ID_COLS and c not in FINGERPRINT and not c.startswith("_")
             and pd.api.types.is_numeric_dtype(df[c])]
@@ -69,6 +87,11 @@ def run_netflow(cfg, log=print):
     out = os.path.join(cfg["paths"]["results"], cfg["name"], "netflow")
     os.makedirs(out, exist_ok=True)
     df, files = load(nc["path"])
+    mode = nc.get("drop_benign_attacker_days")
+    if mode:
+        df, n_drop = drop_benign_attacker_days(df, by_port=mode == "host_day_port")
+        df["_row"] = np.arange(len(df))
+        log(f"[nf] dropped {n_drop:,} benign flows from attacking hosts on their attack days ({mode})")
     y = df["Label"].astype(int).to_numpy()
     split, order_key, basis = ordered_split(df)
     X, cols = features(df)
