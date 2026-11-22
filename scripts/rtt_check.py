@@ -220,6 +220,32 @@ def _metrics(d, alert, stage, exit_k, t_dec, n_pk, w_att, w_ben, alpha, rng):
             "ess_benign": float(w_ben.sum() ** 2 / (w_ben ** 2).sum()) if ben.any() else 0.0}
 
 
+N_BOOT = 2000
+
+
+def _cluster_ci(df, d, alert, stage, exit_k, ben, alpha, seed):
+    """95% bootstrap CIs resampling clusters, not flows: benign test flows by host pair (src > dst; only
+    60-76 LAN -> LAN pairs exist) and attack flows by episode (one family, gaps <= 600 s). Calibration is
+    held fixed, so the CI covers which host pairs / episodes the test period happened to contain."""
+    att = d["y"] == 1
+    pair = (df["src_ip"].astype(str) + ">" + df["dst_ip"].astype(str)).to_numpy()
+    _, pid = np.unique(pair[ben], return_inverse=True)
+    b_stats = np.stack([np.bincount(pid, minlength=pid.max() + 1),
+                        np.bincount(pid, weights=alert[ben].astype(float), minlength=pid.max() + 1)], 1)
+    eps = _episodes(d["first"], d["family"], d["y"], 600 * 10**6)
+    early2, early3 = (stage == 1) & (exit_k <= 2), (stage == 1) & (exit_k <= 3)
+    a_stats = np.array([[len(e), alert[e].sum(), early2[e].sum(), early3[e].sum()] for _, e in eps], float)
+    rng = np.random.default_rng(seed * 1000 + 59)
+    cb = rng.multinomial(len(b_stats), np.full(len(b_stats), 1 / len(b_stats)), size=N_BOOT) @ b_stats
+    ca = rng.multinomial(len(a_stats), np.full(len(a_stats), 1 / len(a_stats)), size=N_BOOT) @ a_stats
+    q = lambda x: np.nanpercentile(x, [2.5, 97.5])
+    out = {"n_benign_host_pairs": len(b_stats), "n_attack_episodes": len(a_stats)}
+    for name, x in (("far_over_alpha", cb[:, 1] / cb[:, 0] / alpha), ("detection", ca[:, 1] / ca[:, 0]),
+                    ("decided_k_le_2_attack", ca[:, 2] / ca[:, 0]), ("decided_k_le_3_attack", ca[:, 3] / ca[:, 0])):
+        out[f"{name}_ci_lo"], out[f"{name}_ci_hi"] = q(x)
+    return out
+
+
 def _lan_benign_only(split):
     """Benign flows restricted to LAN -> LAN in every split (attacks untouched)."""
     return {s: df[(df["y"].to_numpy() == 1) | (path(df) == "int->int")].reset_index(drop=True)
@@ -283,7 +309,9 @@ def _eval_ctx(ctx, exp, seed, variant_set, rows):
             alert, stage, exit_k, t_dec = m5.decide(ctx, method, lam_by[method])
             for name, (wa, wb) in variants.items():
                 rng = np.random.default_rng(seed * 1000 + 17)
-                rows.append({"experiment": exp, "resolution": VARIANTS.get(exp, ("?", "?"))[0],
+                unit = set(np.unique(wa)) <= {0.0, 1.0} and set(np.unique(wb)) <= {0.0, 1.0}
+                ci = _cluster_ci(df, test, alert, stage, exit_k, wb > 0, alpha, seed) if unit else {}
+                rows.append({**ci, "experiment": exp, "resolution": VARIANTS.get(exp, ("?", "?"))[0],
                              "flow_table": VARIANTS.get(exp, ("?", "?"))[1], "timing_at_k_le_2": timing_treatment(exp),
                              "seed": seed, "alpha": alpha, "method": method, "variant": name,
                              **_metrics(test, alert, stage, exit_k, t_dec, n_pk, wa, wb, alpha, rng)})
@@ -351,7 +379,10 @@ def summarise_eval():
     keys = ["experiment", "resolution", "flow_table", "timing_at_k_le_2", "variant", "alpha", "method"]
     met = ["detection", "far", "far_over_alpha", "decided_k_le_2_attack", "decided_k_le_3_attack",
            "packets_median_attack",
-           "episode_detection", "episode_ttd_median_s", "attack_coverage", "n_benign", "ess_attack", "ess_benign"]
+           "episode_detection", "episode_ttd_median_s", "attack_coverage", "n_benign", "ess_attack", "ess_benign",
+           "n_benign_host_pairs", "n_attack_episodes"] + [f"{m}_ci_{e}" for m in ("far_over_alpha", "detection",
+           "decided_k_le_2_attack", "decided_k_le_3_attack") for e in ("lo", "hi")]
+    df = df.assign(**{c: df[c] if c in df else np.nan for c in met})
     agg = df.groupby(keys)[met].agg(["mean", "std"])
     agg.columns = [f"{m}_{s}" for m, s in agg.columns]
     agg["n_seeds"] = df.groupby(keys)["seed"].nunique()

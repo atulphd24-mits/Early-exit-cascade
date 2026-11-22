@@ -10,7 +10,9 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.eval.objectives import read_results, write_results  # noqa: E402
 
-ENV = ["cpu_model", "n_cpus", "timing_status", "load_avg_1min_start", "load_avg_1min_end", "load_avg_1min_max"]
+ENV = ["machine_label", "cpu_model", "n_cpus", "n_physical_cores", "cpu_max_mhz", "cpu_governor", "ram_gb", "os_kernel",
+       "python", "lightgbm", "numpy", "torch", "torch_threads", "omp_num_threads", "cpu_affinity", "timing_status",
+       "load_avg_1min_start", "load_avg_1min_end", "load_avg_1min_max", "timing_run_s"]
 
 
 def collect(exp, name):
@@ -23,12 +25,23 @@ def collect(exp, name):
     return pd.concat(out) if out else None
 
 
+def one_machine(df, what):
+    """Latency is only comparable on one stated machine: refuse to average across machines."""
+    cols = [c for c in ("machine_label", "cpu_model") if c in df.columns]
+    found = df[cols].drop_duplicates()
+    if len(found) > 1:
+        raise ValueError(f"{what}: timing rows from more than one machine, move the others away first:\n{found}")
+    return df
+
+
 def summarise(df, keys, metrics):
     agg = df.groupby(keys)[metrics].agg(["mean", "std"])
     agg.columns = [f"{m}_{s}" for m, s in agg.columns]
     agg["n_seeds"] = df.groupby(keys)["seed"].nunique()
     agg["n_idle_runs"] = df.groupby(keys)["timing_status"].apply(lambda s: int((s == "idle").sum()))
-    agg["cpu_model"] = df["cpu_model"].iloc[0]
+    for c in ("machine_label", "cpu_model", "n_physical_cores", "cpu_governor"):
+        if c in df.columns:
+            agg[c] = df[c].iloc[0]
     agg["load_avg_1min_max_over_runs"] = df.groupby(keys)["load_avg_1min_max"].max()
     return agg
 
@@ -38,6 +51,8 @@ def main(exp="cic2017_main"):
     os.makedirs(out, exist_ok=True)
     r = collect(exp, "replay_timing")
     if r is not None:
+        one_machine(r[r["metric"].isin(["machine_label", "cpu_model"])].pivot_table(
+            index="seed", columns="metric", values="value", aggfunc="first"), "replay_timing")
         wide = r.pivot_table(index="seed", columns="metric", values="value", aggfunc="first")
         num = wide.drop(columns=[c for c in ENV if c in wide.columns]).apply(pd.to_numeric, errors="coerce")
         s = pd.DataFrame({"mean": num.mean(), "std": num.std()})
@@ -54,6 +69,7 @@ def main(exp="cic2017_main"):
         df = collect(exp, name)
         if df is None:
             continue
+        one_machine(df, name)
         df[keys] = df[keys].fillna(-1)
         agg = summarise(df, keys, metrics)
         write_results(agg, os.path.join(out, f"{name}.csv"), index=True)

@@ -5,6 +5,7 @@ latency / throughput number. A timing run is "idle" only if the 1-minute load av
 """
 
 import os
+import platform
 import threading
 import time
 
@@ -18,6 +19,55 @@ def cpu_model():
     except OSError:
         pass
     return "unknown"
+
+
+def _read(path, default="unknown"):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def physical_cores():
+    """Distinct (physical id, core id) pairs in /proc/cpuinfo; falls back to the logical count."""
+    pairs, phys = set(), "0"
+    try:
+        with open("/proc/cpuinfo") as f:
+            for line in f:
+                if line.startswith("physical id"):
+                    phys = line.split(":", 1)[1].strip()
+                elif line.startswith("core id"):
+                    pairs.add((phys, line.split(":", 1)[1].strip()))
+    except OSError:
+        pass
+    return len(pairs) or os.cpu_count()
+
+
+def machine_columns():
+    """What a latency number depends on, so timings from different machines are never mixed silently.
+    machine_label comes from EEC_MACHINE (a name the user picks; the hostname is not recorded)."""
+    import lightgbm
+    import numpy
+    try:
+        import torch
+        torch_v, torch_threads = torch.__version__, torch.get_num_threads()
+    except ImportError:
+        torch_v, torch_threads = "absent", -1
+    mem_kb = next((int(l.split()[1]) for l in _read("/proc/meminfo", "").splitlines() if l.startswith("MemTotal")), 0)
+    try:
+        affinity = sorted(os.sched_getaffinity(0))
+    except AttributeError:
+        affinity = []
+    return {"machine_label": os.environ.get("EEC_MACHINE", "unspecified"), "cpu_model": cpu_model(),
+            "n_cpus": os.cpu_count(), "n_physical_cores": physical_cores(),
+            "cpu_max_mhz": round(int(_read("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq", "0")) / 1000),
+            "cpu_governor": _read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),
+            "ram_gb": round(mem_kb / 1048576, 1), "os_kernel": platform.release(),
+            "python": platform.python_version(), "lightgbm": lightgbm.__version__, "numpy": numpy.__version__,
+            "torch": torch_v, "torch_threads": torch_threads,
+            "omp_num_threads": os.environ.get("OMP_NUM_THREADS", "unset"),
+            "cpu_affinity": ",".join(map(str, affinity)) if len(affinity) <= 8 else f"{len(affinity)} cpus"}
 
 
 class LoadMonitor:
@@ -46,8 +96,7 @@ class LoadMonitor:
 
     def columns(self):
         peak = max([self.start, self.end, *self.samples])
-        return {"cpu_model": cpu_model(), "n_cpus": os.cpu_count(),
-                "load_avg_1min_start": round(self.start, 2), "load_avg_1min_end": round(self.end, 2),
+        return {**machine_columns(), "load_avg_1min_start": round(self.start, 2), "load_avg_1min_end": round(self.end, 2),
                 "load_avg_1min_max": round(peak, 2),
                 "timing_status": "idle" if peak < self.idle_load else "provisional_shared",
                 "timing_run_s": round(time.time() - self.t0, 1)}
@@ -55,6 +104,6 @@ class LoadMonitor:
 
 def provisional_columns():
     """For timings measured before load was logged (shared server)."""
-    return {"cpu_model": cpu_model(), "n_cpus": os.cpu_count(), "load_avg_1min_start": float("nan"),
+    return {**machine_columns(), "load_avg_1min_start": float("nan"),
             "load_avg_1min_end": float("nan"), "load_avg_1min_max": float("nan"),
             "timing_status": "provisional_shared"}
