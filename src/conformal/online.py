@@ -13,6 +13,8 @@ they can observe in deployment:
       are labelled), so attack-heavy slices no longer read as a near-zero false-alarm rate;
     denominator "benign": benign flows in the slice (oracle, only to measure the approximation).
   lam_bounds = (lo, hi) optionally clips lambda (for p-value thresholds: the online alpha_t) to [lo, hi].
+  skip_attack_share = X optionally skips an update when alerts triaged as attacks are more than X of the
+    slice (label-free): such slices carry almost no benign flows, so their observed error says little.
 
   ACI (Gibbs & Candes, 2021):      theta <- theta + gamma * (alpha - e) / alpha
   conformal PID (Angelopoulos, Candes & Tibshirani, 2023), P + saturated I:
@@ -25,7 +27,7 @@ import numpy as np
 
 def online_lambda(lam_star, y, t_first, t_dec, lam0, alpha, controller, delay_us, step_us,
                   denominator="total", gamma=0.1, kp=0.2, ki=0.05, i_max=20.0, max_log_step=6.0,
-                  lam_bounds=None):
+                  lam_bounds=None, skip_attack_share=None):
     """lambda per flow (by the window of its first packet) and the per-update trace."""
     if not np.isfinite(lam0) or lam0 <= 0:
         lam0 = alpha * 1e-3
@@ -51,12 +53,13 @@ def online_lambda(lam_star, y, t_first, t_dec, lam0, alpha, controller, delay_us
         fb = w - lag - 1
         if fb >= 0:
             sel = dec_win == fb
-            if denominator == "total":
-                den = sel.sum()
-            elif denominator == "corrected":
-                den = sel.sum() - (alerts[sel] & (y[sel] == 1)).sum()
-            else:
-                den = (sel & (y == 0)).sum()
+            n_sel = int(sel.sum())
+            n_att_alert = int((alerts[sel] & (y[sel] == 1)).sum())
+            skip = skip_attack_share is not None and n_sel and n_att_alert > skip_attack_share * n_sel
+            den = (0 if skip else n_sel if denominator == "total" else n_sel - n_att_alert
+                   if denominator == "corrected" else int((sel & (y == 0)).sum()))
+            if skip:
+                trace.append({"window": w, "feedback_window": fb, "skipped": True, "lambda": float(np.exp(theta))})
             if den > 0:
                 e = (alerts[sel] & (y[sel] == 0)).sum() / den
                 err = (alpha - e) / alpha

@@ -122,3 +122,21 @@ def test_stage2_timing_sets():
     q = stage2_features(df, "host_agnostic_q10ms")
     assert list(q.columns) == list(base.columns)
     assert (q["ff_iat_min"] % 10_000 == 0).all() and q["ff_fwd_pkts"].equals(base["ff_fwd_pkts"])
+
+
+def test_rtt_normalised_timing_is_invariant_to_network_distance():
+    """Scaling every packet time (a host 300x further away) leaves the rttnorm features unchanged; there is
+    no timing at k <= 2."""
+    rng = np.random.default_rng(3)
+    n, K = 200, 20
+    t = np.cumsum(rng.integers(1, 500, (n, K)), 1).astype(float)
+    t[:, 0] = 0
+    a = {f: rng.integers(0, 100, (n, K)).astype(float) for f in ("size", "pay", "flags", "hdr", "win")}
+    a["dir"] = rng.integers(0, 2, (n, K)).astype(float)
+    a["dir"][:, 0], a["dir"][:, 1] = 0, 1
+    from src.data.prefix_features import is_timing
+    X2, _ = prefix_features({**a, "t": t}, np.full(n, K), np.full(n, 6), 2, None, "host_agnostic_rttnorm")
+    assert not any(is_timing(c) for c in X2.columns)
+    near, _ = prefix_features({**a, "t": t}, np.full(n, K), np.full(n, 6), 8, None, "host_agnostic_rttnorm")
+    far, _ = prefix_features({**a, "t": t * 300}, np.full(n, K), np.full(n, 6), 8, None, "host_agnostic_rttnorm")
+    np.testing.assert_allclose(near.to_numpy(), far.to_numpy(), rtol=1e-5, equal_nan=True)

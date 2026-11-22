@@ -1,0 +1,5 @@
+# RTT check: duplicate frames dropped, timing floored to 1 ms.
+extends: cic2017_dedup.yaml
+
+features:
+  set: host_agnostic_q1ms

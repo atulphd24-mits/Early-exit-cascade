@@ -1,0 +1,5 @@
+# RTT check: duplicate frames dropped, feature set host_agnostic_q1ms_rttnorm (src/data/prefix_features.py).
+extends: cic2017_dedup.yaml
+
+features:
+  set: host_agnostic_q1ms_rttnorm

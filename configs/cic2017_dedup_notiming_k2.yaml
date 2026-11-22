@@ -1,0 +1,5 @@
+# RTT check: duplicate frames dropped, every timing feature dropped at k <= 2 (host_agnostic_notiming_k2).
+extends: cic2017_dedup.yaml
+
+features:
+  set: host_agnostic_notiming_k2

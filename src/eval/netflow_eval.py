@@ -10,8 +10,9 @@ train, next 10% val, 10% calib, last 20% test (same idea as the CIC per-family t
 Features: the 43 NetFlow fields minus identifiers (IPs, ports) and the host fingerprints excluded in
 the main experiments (TTL, TCP window).
 Realised FAR is reported overall and per test period (10 contiguous blocks in time / row order).
-ACI uses feedback from triaged alerts only, the label-free total-flow denominator (plus the benign
-oracle for comparison) and traffic time when timestamps exist (update every aci_step_s, labels
+ACI uses feedback from triaged alerts only, the label-free total-flow and corrected (total minus
+triaged attack alerts) denominators, optionally bounded and with the attack-share skip guard (plus the
+benign oracle for comparison) and traffic time when timestamps exist (update every aci_step_s, labels
 aci_delay_s after the flow ends); without timestamps the delay is measured in flows.
 """
 
@@ -159,15 +160,21 @@ def run_netflow(cfg, log=print):
         step = max(len(te) // nc["online_updates"], 1)
         delays = [(f"delay {d} updates", {"delay_updates": d}, d * step) for d in nc["delay_blocks"]]
     lo_f, hi_f = nc["aci_alpha_bounds"]
-    variants = [("total", False), ("corrected", False), ("corrected", True), ("benign", False)]
+    skip_x = nc.get("aci_skip_attack_share", 0.9)
+    # (denominator, bounded, skip update when triaged-attack alerts > skip_x of the slice)
+    variants = [("total", False, False), ("corrected", False, False), ("corrected", True, False),
+                ("corrected", True, True), ("corrected", False, True), ("benign", False, False)]
     for a in nc["alphas"]:
         record("static conformal", "-", a, pval <= a)
-        for den, bounded in variants:
+        for den, bounded, skip in variants:
             for name, extra, delay in delays:
                 lam, _ = online_lambda(pval, yt, t_first, t_dec, a, a, "aci", delay, step, den,
-                                       cfg["online"]["gamma"], lam_bounds=(lo_f * a, hi_f * a) if bounded else None)
-                tag = f"{den} denominator" + (f", alpha_t in [{lo_f:g}a, {hi_f:g}a]" if bounded else "")
-                record("ACI", f"{name}, {tag}", a, pval <= lam, {"denominator": den, "bounded": bounded, **extra})
+                                       cfg["online"]["gamma"], lam_bounds=(lo_f * a, hi_f * a) if bounded else None,
+                                       skip_attack_share=skip_x if skip else None)
+                tag = (f"{den} denominator" + (f", alpha_t in [{lo_f:g}a, {hi_f:g}a]" if bounded else "")
+                       + (f", skip if attack alerts > {skip_x:.0%}" if skip else ""))
+                record("ACI", f"{name}, {tag}", a, pval <= lam,
+                       {"denominator": den, "bounded": bounded, "skip": skip, **extra})
     res = pd.DataFrame(rows)
     write_results(res, os.path.join(out, "stress.csv"))
     per = res[res["period"] != "all"]
