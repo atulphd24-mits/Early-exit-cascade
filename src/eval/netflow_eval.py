@@ -10,8 +10,9 @@ train, next 10% val, 10% calib, last 20% test (same idea as the CIC per-family t
 Features: the 43 NetFlow fields minus identifiers (IPs, ports) and the host fingerprints excluded in
 the main experiments (TTL, TCP window).
 Realised FAR is reported overall and per test period (10 contiguous blocks in time / row order).
-ACI uses feedback from triaged alerts only, delay measured in flows when there is no clock, and the
-label-free total-flow denominator (plus the benign oracle for comparison).
+ACI uses feedback from triaged alerts only, the label-free total-flow denominator (plus the benign
+oracle for comparison) and traffic time when timestamps exist (update every aci_step_s, labels
+aci_delay_s after the flow ends); without timestamps the delay is measured in flows.
 """
 
 import glob
@@ -31,12 +32,26 @@ FINGERPRINT = {"MIN_TTL", "MAX_TTL", "TCP_WIN_MAX_IN", "TCP_WIN_MAX_OUT"}
 TIME_COLS = ("FLOW_START_MILLISECONDS", "FLOW_START_MS", "TIMESTAMP")
 
 
+def _read_csv(f):
+    """Feature columns straight to float32 (features() casts to float32 anyway), addresses and labels as
+    categoricals, parsed by pyarrow: pandas' parser peaks at 36 GB on NF-ToN-IoT-v3 (27.5M rows), this at 14 GB."""
+    import pyarrow as pa
+    import pyarrow.csv as pacsv
+    text = {"IPV4_SRC_ADDR", "IPV4_DST_ADDR", "Attack", "Dataset"}
+    types = {c: pa.dictionary(pa.int32(), pa.string()) if c in text
+             else pa.int64() if c in TIME_COLS or c == "FLOW_END_MILLISECONDS" else pa.int8() if c == "Label"
+             else pa.int32() if c in ("L4_SRC_PORT", "L4_DST_PORT") else pa.float32()
+             for c in pd.read_csv(f, nrows=0).columns}
+    table = pacsv.read_csv(f, convert_options=pacsv.ConvertOptions(column_types=types))
+    return table.to_pandas(split_blocks=True, self_destruct=True)
+
+
 def load(path):
     files = sorted(glob.glob(os.path.join(path, "**", "*.parquet"), recursive=True)) or \
         sorted(glob.glob(os.path.join(path, "**", "*.csv"), recursive=True))
     if not files:
         raise FileNotFoundError(f"no CSV / Parquet under {path}")
-    read = pd.read_parquet if files[0].endswith(".parquet") else (lambda f: pd.read_csv(f, low_memory=False))
+    read = pd.read_parquet if files[0].endswith(".parquet") else _read_csv
     df = pd.concat([read(f) for f in files], ignore_index=True)
     df["_row"] = np.arange(len(df))
     return df, files
@@ -130,16 +145,24 @@ def run_netflow(cfg, log=print):
 
     for h in nc["heuristic_sweep"]:
         record("heuristic threshold", f"p>={h:g}", np.nan, pt >= h)
-    step = max(len(te) // nc["online_updates"], 1)
+    tcol = next((c for c in TIME_COLS if c in df.columns), None)
+    if tcol:   # traffic-time clock: update every aci_step_s, labels arrive delay_s after the flow ends
+        t_first = df[tcol].to_numpy(np.int64)[te] * 1000
+        t_dec = (df["FLOW_END_MILLISECONDS"].to_numpy(np.int64)[te] * 1000
+                 if "FLOW_END_MILLISECONDS" in df else t_first)
+        step = int(nc["aci_step_s"] * 1e6)
+        delays = [(f"delay {d:g} s", {"delay_s": d}, int(d * 1e6)) for d in nc["aci_delay_s"]]
+    else:      # flow index as the clock when there are no timestamps
+        t_first = t_dec = np.arange(len(te), dtype=np.int64)
+        step = max(len(te) // nc["online_updates"], 1)
+        delays = [(f"delay {d} updates", {"delay_updates": d}, d * step) for d in nc["delay_blocks"]]
     for a in nc["alphas"]:
         record("static conformal", "-", a, pval <= a)
         for den in ("total", "benign"):
-            for delay_blocks in nc["delay_blocks"]:
-                pos = np.arange(len(te), dtype=np.int64)        # flow index as the clock when no timestamps
-                lam, _ = online_lambda(pval, yt, pos, pos, a, a, "aci", delay_blocks * step, step, den,
+            for name, extra, delay in delays:
+                lam, _ = online_lambda(pval, yt, t_first, t_dec, a, a, "aci", delay, step, den,
                                        cfg["online"]["gamma"])
-                record("ACI", f"delay {delay_blocks} updates, {den} denominator", a, pval <= lam,
-                       {"denominator": den, "delay_updates": delay_blocks})
+                record("ACI", f"{name}, {den} denominator", a, pval <= lam, {"denominator": den, **extra})
     res = pd.DataFrame(rows)
     write_results(res, os.path.join(out, "stress.csv"))
     summ = res[res["period"] != "all"].groupby(["method", "setting", "alpha"], dropna=False).agg(

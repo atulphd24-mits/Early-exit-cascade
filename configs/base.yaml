@@ -94,6 +94,8 @@ netflow:                    # flow-level stress test on NetFlow v2 (src/eval/net
   alphas: [0.001, 0.005, 0.01, 0.02, 0.05]
   online_updates: 200       # ACI updates over the test stream
   delay_blocks: [1, 6]      # analyst delay in updates (flow-count clock when there is no timestamp)
+  aci_step_s: 600           # ACI update interval in traffic time (NetFlow v3 timestamps)
+  aci_delay_s: [300, 3600]  # analyst label delay: 5 min (conformal.label_delay_s) and 1 h (M8 online FAR)
   drop_benign_attacker_days: false   # label-noise sensitivity: false | host_day | host_day_port (src/eval/netflow_eval.py)
 
 loao:
