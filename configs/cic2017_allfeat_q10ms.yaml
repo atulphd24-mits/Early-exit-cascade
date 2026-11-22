@@ -1,0 +1,5 @@
+# Artefact curve: host fingerprints kept (cic2017_allfeat) with timing floored to 10 ms.
+extends: cic2017_allfeat.yaml
+
+features:
+  set: all_q10ms

@@ -35,3 +35,36 @@ def test_total_denominator_runs_hot_by_attack_share():
         late = t > t.max() * 0.5
         fars[den] = (alert & (y == 0) & late).sum() / ((y == 0) & late).sum()
     assert fars["total"] > fars["benign"]          # dividing by all flows understates the error
+
+
+def _attack_heavy_stream(n=60000, seed=1):
+    """Middle third is ~95% attack traffic: the total-flow denominator then reads a tiny false-alarm rate."""
+    rng = np.random.default_rng(seed)
+    t = np.sort(rng.integers(0, 3 * 24 * 3600 * 10**6, n))
+    mid = (t > t.max() / 3) & (t < 2 * t.max() / 3)
+    y = (rng.random(n) < np.where(mid, 0.95, 0.05)).astype(int)
+    lam_star = rng.random(n)
+    lam_star[y == 1] *= 0.01
+    return lam_star, y, t
+
+
+def test_corrected_denominator_tracks_benign_oracle_under_attack_heavy_windows():
+    lam_star, y, t = _attack_heavy_stream()
+    alpha, step = 0.02, 600 * 10**6
+    fars = {}
+    for den in ("benign", "corrected", "total"):
+        lam, _ = online_lambda(lam_star, y, t, t, alpha, alpha, "aci", 3600 * 10**6, step, den)
+        alert = lam_star <= lam
+        fars[den] = (alert & (y == 0)).sum() / (y == 0).sum()
+    assert fars["total"] > 1.5 * fars["benign"]
+    assert abs(fars["corrected"] - fars["benign"]) < 0.25 * fars["benign"]
+
+
+def test_lam_bounds_clip_the_online_alpha():
+    lam_star, y, t = _attack_heavy_stream()
+    alpha, step = 0.02, 600 * 10**6
+    lam, trace = online_lambda(lam_star, y, t, t, alpha, alpha, "aci", 3600 * 10**6, step, "total",
+                               lam_bounds=(alpha / 4, 4 * alpha))
+    assert lam.min() >= alpha / 4 - 1e-12 and lam.max() <= 4 * alpha + 1e-12
+    unbounded, _ = online_lambda(lam_star, y, t, t, alpha, alpha, "aci", 3600 * 10**6, step, "total")
+    assert unbounded.max() > 4 * alpha                 # the bound is active in this stream

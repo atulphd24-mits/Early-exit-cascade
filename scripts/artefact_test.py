@@ -4,6 +4,8 @@ Artefact test for the early exits (Paper 2 / Paper 3): what do the k = 1-2 Stage
   python scripts/artefact_test.py importance [exp ...]   SHAP + gain per feature group at k = 1, 2, per family
   python scripts/artefact_test.py families  [exp ...]    cascade per family: detection, packets, exits at k <= 2
   python scripts/artefact_test.py ecn                    ECE / CWR bits in the first packet, attack vs benign
+  python scripts/artefact_test.py curve     [exp ...]    cascade overall per timestamp resolution, with and
+                                                         without host features (Paper 3 headline curve)
 
 Default experiment for importance: cic2017_main; for families: main and the timing / host-feature
 variants that have Stage 1 and Stage 2 models. Writes results/artefact_test/.
@@ -20,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.config import load_config  # noqa: E402
 from src.data.pcap_flows import FLAG_NAMES  # noqa: E402
 from src.data.prefix_features import is_timing  # noqa: E402
-from src.eval.m5_eval import build_context, decide, lambdas  # noqa: E402
+from src.eval.m5_eval import build_context, decide, episode_ttd, lambdas  # noqa: E402
 from src.eval.objectives import write_results  # noqa: E402
 from src.eval.stage2_eval import load_all  # noqa: E402
 from src.models.stage1_lgbm import PrefixData, Stage1  # noqa: E402
@@ -30,6 +32,12 @@ FAMILY_VARIANTS = ["cic2017_main", "cic2017_q1ms", "cic2017_q10ms", "cic2017_q10
                    "cic2017_allfeat", "cic2017_dport"]
 ALPHAS = (0.001, 0.01)
 METHODS = ("union", "crc_rolling")
+# (experiment, timestamp resolution, host features): TTL is never extracted and IP addresses are never
+# features, so "host features" means IP-length sizes / header length / TCP window (allfeat) or dst port (dport)
+CURVE = [(f"cic2017_{h}{'_' if h and q else ''}{q}", q or "full", lab)
+         for h, lab in (("main", "none (host-agnostic)"), ("allfeat", "sizes, header, TCP window"), ("dport", "dst port"))
+         for q in ("", "q1ms", "q10ms", "q100ms")]
+CURVE = [(e.replace("cic2017_main_", "cic2017_"), q, lab) for e, q, lab in CURVE]
 PER_FAMILY_ROWS = 20_000   # test rows per family (and benign) for SHAP
 
 
@@ -155,6 +163,53 @@ def families(exps):
     print(v.pivot_table(index="family", columns="experiment", values="packets_median_mean").round(1).to_string())
 
 
+def curve(exps):
+    meta = {e: (q, lab) for e, q, lab in CURVE}
+    rows = []
+    for exp in exps:
+        for seed in seeds(exp, ["stage1/models/per_k/meta.json", "stage2/model"]):
+            cfg = cfg_for(exp, seed)
+            ctx = build_context(cfg, log=lambda *_: None)
+            test = ctx["test"]
+            y = test["y"]
+            n_pk = ctx["split"]["test"]["n_pkts"].to_numpy()
+            tz = int(cfg["splits"].get("tz_offset_h", -4) * 3600e6)
+            n_days = len(np.unique((test["first"] + tz) // 86_400_000_000))
+            for alpha in ALPHAS:
+                lam_by, _ = lambdas(ctx, alpha)
+                for method in METHODS:
+                    alert, stage, exit_k, t_dec = decide(ctx, method, lam_by[method])
+                    packets = np.where(stage == 1, exit_k, n_pk)
+                    ep = episode_ttd(test, alert, t_dec)
+                    att, ben = y == 1, y == 0
+                    rows.append({"experiment": exp, "resolution": meta.get(exp, ("?", "?"))[0],
+                                 "host_features": meta.get(exp, ("?", "?"))[1], "seed": seed, "alpha": alpha,
+                                 "method": method, "detection": alert[att].mean(), "far": alert[ben].mean(),
+                                 "far_over_alpha": alert[ben].mean() / alpha,
+                                 "false_alerts_per_day": alert[ben].sum() / n_days,
+                                 "packets_median_attack": float(np.median(packets[att])),
+                                 "packets_median_benign": float(np.median(packets[ben])),
+                                 "decided_k_le_2_attack": float(((stage == 1) & (exit_k <= 2))[att].mean()),
+                                 "episode_detection": float(ep["ttd_s"].notna().mean()),
+                                 "episode_ttd_median_s": float(ep["ttd_s"].median())})
+            print(f"[curve] {exp} s{seed} done", flush=True)
+    df = pd.DataFrame(rows)
+    write_results(df, f"{OUT}/curve_by_seed.csv")
+    keys = ["experiment", "resolution", "host_features", "alpha", "method"]
+    met = ["detection", "far", "far_over_alpha", "false_alerts_per_day", "packets_median_attack",
+           "packets_median_benign", "decided_k_le_2_attack", "episode_detection", "episode_ttd_median_s"]
+    agg = df.groupby(keys)[met].agg(["mean", "std"])
+    agg.columns = [f"{m}_{s}" for m, s in agg.columns]
+    agg["n_seeds"] = df.groupby(keys)["seed"].nunique()
+    write_results(agg.reset_index(), f"{OUT}/curve.csv")
+    pd.set_option("display.width", 250, "display.max_rows", 200)
+    v = agg.reset_index()
+    print(v[v["method"] == "crc_rolling"][["host_features", "resolution", "alpha", "n_seeds", "detection_mean",
+                                            "far_over_alpha_mean", "packets_median_attack_mean",
+                                            "decided_k_le_2_attack_mean", "episode_ttd_median_s_mean"]]
+          .round(4).to_string(index=False))
+
+
 def ecn():
     cfg = load_config("configs/cic2017_main.yaml")
     rows = []
@@ -179,3 +234,5 @@ if __name__ == "__main__":
         families(args or FAMILY_VARIANTS)
     elif cmd == "ecn":
         ecn()
+    elif cmd == "curve":
+        curve(args or [e for e, _, _ in CURVE])

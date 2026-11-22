@@ -138,8 +138,10 @@ def run_netflow(cfg, log=print):
             ben = m & (yt == 0)
             fp = int((alert & ben).sum())
             rows.append({"dataset": cfg["name"], "order_basis": basis, "method": method, "setting": setting,
-                         "alpha": alpha, "period": p, "far": fp / max(ben.sum(), 1),
-                         "far_over_alpha": fp / max(ben.sum(), 1) / alpha if alpha else np.nan,
+                         "alpha": alpha, "period": p, "n_benign": int(ben.sum()),
+                         # a period without benign flows has no FAR (it used to count as 0)
+                         "far": fp / ben.sum() if ben.any() else np.nan,
+                         "far_over_alpha": fp / ben.sum() / alpha if alpha and ben.any() else np.nan,
                          "detection": float(alert[m & (yt == 1)].mean()) if (m & (yt == 1)).any() else np.nan,
                          "attack_share": float(yt[m].mean()), "n_flows": int(m.sum()), **(extra or {})})
 
@@ -156,18 +158,27 @@ def run_netflow(cfg, log=print):
         t_first = t_dec = np.arange(len(te), dtype=np.int64)
         step = max(len(te) // nc["online_updates"], 1)
         delays = [(f"delay {d} updates", {"delay_updates": d}, d * step) for d in nc["delay_blocks"]]
+    lo_f, hi_f = nc["aci_alpha_bounds"]
+    variants = [("total", False), ("corrected", False), ("corrected", True), ("benign", False)]
     for a in nc["alphas"]:
         record("static conformal", "-", a, pval <= a)
-        for den in ("total", "benign"):
+        for den, bounded in variants:
             for name, extra, delay in delays:
                 lam, _ = online_lambda(pval, yt, t_first, t_dec, a, a, "aci", delay, step, den,
-                                       cfg["online"]["gamma"])
-                record("ACI", f"{name}, {den} denominator", a, pval <= lam, {"denominator": den, **extra})
+                                       cfg["online"]["gamma"], lam_bounds=(lo_f * a, hi_f * a) if bounded else None)
+                tag = f"{den} denominator" + (f", alpha_t in [{lo_f:g}a, {hi_f:g}a]" if bounded else "")
+                record("ACI", f"{name}, {tag}", a, pval <= lam, {"denominator": den, "bounded": bounded, **extra})
     res = pd.DataFrame(rows)
     write_results(res, os.path.join(out, "stress.csv"))
-    summ = res[res["period"] != "all"].groupby(["method", "setting", "alpha"], dropna=False).agg(
+    per = res[res["period"] != "all"]
+    keys = ["method", "setting", "alpha"]
+    summ = per.groupby(keys, dropna=False).agg(
         far_mean=("far", "mean"), far_worst_period=("far", "max"), far_best_period=("far", "min"),
-        detection_mean=("detection", "mean")).reset_index()
+        detection_mean=("detection", "mean"), n_periods_no_benign=("far", lambda f: int(f.isna().sum())),
+        attack_share_max=("attack_share", "max")).reset_index()
+    worst = (per.sort_values("far", ascending=False, na_position="last").drop_duplicates(keys)
+             [keys + ["attack_share"]].rename(columns={"attack_share": "attack_share_worst_period"}))
+    summ = summ.merge(worst, on=keys, how="left")
     summ["dataset"], summ["order_basis"] = cfg["name"], basis
     write_results(summ, os.path.join(out, "stress_summary.csv"))
     pd.set_option("display.width", 220)

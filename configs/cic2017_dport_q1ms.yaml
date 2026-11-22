@@ -1,0 +1,5 @@
+# Artefact curve: destination port added (cic2017_dport) with timing floored to 1 ms.
+extends: cic2017_dport.yaml
+
+features:
+  set: host_agnostic_q1ms

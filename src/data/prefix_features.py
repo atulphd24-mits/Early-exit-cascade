@@ -23,7 +23,9 @@ from src.data.pcap_flows import FLAG_NAMES
 TIMING_SETS = {"host_agnostic_notiming": ("host_agnostic", "drop"),
                "host_agnostic_q1ms": ("host_agnostic", 1_000),
                "host_agnostic_q10ms": ("host_agnostic", 10_000),
-               "host_agnostic_q100ms": ("host_agnostic", 100_000)}
+               "host_agnostic_q100ms": ("host_agnostic", 100_000),
+               # host-fingerprint reference (cic2017_allfeat) at the same resolutions
+               "all_q1ms": ("all", 1_000), "all_q10ms": ("all", 10_000), "all_q100ms": ("all", 100_000)}
 TIMING_PREFIXES = ("iat_", "pos_iat_")
 TIMING_COLUMNS = ("duration_us", "pkts_per_s", "pay_per_s")
 

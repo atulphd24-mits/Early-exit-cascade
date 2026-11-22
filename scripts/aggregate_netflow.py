@@ -2,7 +2,9 @@
 Mean +/- std over seeds for the NetFlow stress test.
 
   python scripts/aggregate_netflow.py [experiment ...]   (default: every results/nf_*)
-Reads results/<exp>/seed*/netflow/stress_summary.csv; writes results/netflow_summary/stress.csv.
+Reads results/<exp>/seed*/netflow/stress{,_summary}.csv; writes results/netflow_summary/stress.csv (FAR and
+FAR / alpha, mean and worst test period, with the attack share of the worst period) and periods.csv (attack
+share and benign count of every test period, so periods without benign flows are visible).
 """
 
 import glob
@@ -15,27 +17,41 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.eval.objectives import read_results, write_results  # noqa: E402
 
 KEYS = ["experiment", "method", "setting", "alpha"]
-METRICS = ["far_mean", "far_worst_period", "detection_mean"]
+METRICS = ["far_mean", "far_worst_period", "far_mean_over_alpha", "far_worst_over_alpha", "detection_mean",
+           "attack_share_worst_period", "n_periods_no_benign"]
 
 
 def main():
     exps = sys.argv[1:] or sorted(os.path.basename(p) for p in glob.glob("results/nf_*"))
-    frames = []
+    frames, periods = [], []
     for exp in exps:
         for d in sorted(glob.glob(os.path.join("results", exp, "seed*", "netflow"))):
             seed = int(d.split("seed")[-1].split(os.sep)[0])
             frames.append(read_results(os.path.join(d, "stress_summary.csv")).assign(experiment=exp, seed=seed))
+            st = read_results(os.path.join(d, "stress.csv"))
+            st = st[(st["method"] == "static conformal") & (st["period"] != "all")]
+            periods.append(st.drop_duplicates("period")[["period", "attack_share", "n_flows"] +
+                                                        [c for c in ("n_benign",) if c in st]]
+                           .assign(experiment=exp, seed=seed))
     df = pd.concat(frames)
+    df["far_mean_over_alpha"] = df["far_mean"] / df["alpha"]
+    df["far_worst_over_alpha"] = df["far_worst_period"] / df["alpha"]
     df["alpha"] = df["alpha"].fillna(-1)
-    agg = df.groupby(KEYS)[METRICS].agg(["mean", "std"])
+    agg = df.groupby(KEYS)[[m for m in METRICS if m in df]].agg(["mean", "std"])
     agg.columns = [f"{m}_{s}" for m, s in agg.columns]
     agg["n_seeds"] = df.groupby(KEYS)["seed"].nunique()
     agg = agg.reset_index()
     agg["alpha"] = agg["alpha"].where(agg["alpha"] >= 0)
     write_results(agg, "results/netflow_summary/stress.csv")
-    pd.set_option("display.width", 230, "display.max_rows", 500)
+    per = pd.concat(periods).groupby(["experiment", "period"])[["attack_share", "n_flows"] +
+                                                              (["n_benign"] if "n_benign" in periods[0] else [])].mean()
+    write_results(per.reset_index(), "results/netflow_summary/periods.csv")
+    pd.set_option("display.width", 250, "display.max_rows", 500)
     pick = agg[(agg["alpha"].isin([0.001, 0.01])) & (agg["method"] != "heuristic threshold")]
-    print(pick.round(5).to_string(index=False))
+    cols = ["experiment", "method", "setting", "alpha", "n_seeds", "far_mean_over_alpha_mean",
+            "far_worst_over_alpha_mean", "attack_share_worst_period_mean", "detection_mean_mean"]
+    print(pick[[c for c in cols if c in pick]].round(3).to_string(index=False))
+    print(per["attack_share"].unstack("period").round(3).to_string())
 
 
 if __name__ == "__main__":
