@@ -35,6 +35,12 @@ These were open before Milestone 2 and are now settled (see `configs/base.yaml`,
 - Stage 2 input for long flows: the full flow (`stage2.input: full_flow`); the K2-packet prefix is reserved
 - A multi-class type head for correlation: yes (`src/models/type_head.py`, used by Milestone 6)
 - The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
+- Main model (Paper 4): no timing features at k <= 2 (`configs/cic2017_dedup_notiming_k2.yaml`); NetFlow ACI main
+  variant: corrected denominator + skip guard (bound = ablation); autoencoder: negative ablation only
+- Dismissals are final in the main results. Provisional dismissal (`scripts/episode_compare.py`: dismissed flows keep
+  being scored up to k_max and by Stage 2, CRC recomputed at the same alpha) is an optional safety net: episode
+  detection 0.87 -> 0.95, Stage 2 load 8% -> 85% of flows, recovered episodes detected at flow end. Early dismissal
+  at packet 1 is the known limitation (every flow of the missed episodes is dismissed there)
 
 ## CIC-IDS2017 duplicate-frame removal
 
