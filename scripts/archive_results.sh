@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Archive results/ (not in git) as results_<commit>.tar.gz with a MANIFEST.md saying which folder feeds which
+# paper table. Models and logs are included; the tarball goes to archives/ (ignored by git).
+#   scripts/archive_results.sh [out_dir]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+out=${1:-archives}
+commit=$(git rev-parse --short HEAD)
+[ -n "$(git status --porcelain --untracked-files=no)" ] && commit="$commit-dirty"
+mkdir -p "$out"
+cat > results/MANIFEST.md <<MD
+# results/ — archive results_${commit}.tar.gz
+
+Code: commit ${commit}. Archived $(date '+%F %T %Z').
+CIC-IDS2017 flow table: data/processed/cic2017_g5_dd100r10 (a frame byte-identical to one within 100 us is
+dropped, a TCP RST only within 10 us; configs/cic2017_main.yaml). Every CIC-IDS2017 number quotable from
+this archive comes from that table unless the folder name starts with superseded_.
+
+## Paper 2: accuracy / false-alarm control
+
+| Table / figure | Folder | Written by |
+|---|---|---|
+| Offline cascade, Stage 1 / Stage 2 headline, per family (M5 base) | seed_summary/ | scripts/aggregate_seeds.py cic2017_main |
+| Realised FAR vs alpha, overall, per day, worst day; detection (M5) | m5_summary/overall.*, per_day, worst_day, per_family, matched_far* | scripts/aggregate_m5.py |
+| Alert reduction, incidents / day, type accuracy (M6) | m6_summary/ | scripts/aggregate_m6.py |
+| Baselines vs cascade (M7) | m7_summary/ | scripts/aggregate_m7.py |
+| Frontier, heuristic baselines, LOAO Stage 2 components (M8) | m8_summary/frontier.*, heuristic_*, loao_stage2_components | scripts/m8_report.py |
+| Online / rolling / weighted CRC FAR, lambda trace (M8) | m8_summary/online_far* | scripts/online_far.py |
+| Paired block-bootstrap CIs (M8) | m8_summary/paired_block_bootstrap.csv | scripts/block_bootstrap.py |
+| CRC diagnostics (drift, per day, calibration dedup) | m8_summary/crc_diag_* | scripts/crc_diagnostics.py |
+| NetFlow stress test, ACI variants (main: corrected + skip, no bound; bound = ablation) | netflow_summary/stress.csv, periods.csv; nf_*/ per seed | scripts/aggregate_netflow.py |
+| Duplicate-frame audit, per-family packet loss | dedup_audit/ | scripts/dedup_audit.py, scripts/dedup_family_loss.py |
+| Figures | figures/obj1, figures/obj2 | scripts/make_figures.py --objective all |
+
+## Paper 3: response time / early exit
+
+| Table / figure | Folder | Written by |
+|---|---|---|
+| Episode time-to-detect | m5_summary/episode_ttd.* | scripts/aggregate_m5.py |
+| Latency / CPU cost per flow, replay timing, correlation cost (machine, CPU, cores, load, git commit in every row) | timing_summary/; cic2017_main/seed*/timing | scripts/timing_portable.sh run, scripts/aggregate_timing.py |
+| Network-distance (RTT) check: gap / RTT distributions, k = 2 importance, LAN->LAN and RTT-matched evaluation with host-pair CIs, split counts, per-family episodes | rtt_check/ | scripts/rtt_check.py |
+| RTT-check variants (1 ms, no timing at k <= 2, RTT-normalised) | cic2017_dedup_q1ms, cic2017_dedup_notiming_k2, cic2017_dedup_q1ms_notiming_k2, cic2017_dedup_rttnorm, cic2017_dedup_q1ms_rttnorm | scripts/run_train_chains.sh |
+
+## Per-experiment folders
+
+results/<experiment>/seed<N>/ holds the per-seed stage outputs (stage1/, stage2/ with models, offline, m5, m6,
+m7, loao, timing) that every summary above is aggregated from. cic2017_main is the headline experiment.
+
+## Not for quoting
+
+- superseded_captured/: captured flow table (mirror duplicates on LAN traffic). Comparison only.
+- superseded_dd100/: first deduplicated table (RSTs deduplicated too; removed genuine attacker RSTs).
+- Any other cic2017_* folder not listed above was computed before the dedup-default switch and is in
+  superseded_captured/; ablations not re-run on the new table are not in this archive's quotable set.
+- logs/: run logs.
+MD
+tar -czf "$out/results_${commit}.tar.gz" results
+echo "[archive] $out/results_${commit}.tar.gz ($(du -h "$out/results_${commit}.tar.gz" | cut -f1)), manifest results/MANIFEST.md"

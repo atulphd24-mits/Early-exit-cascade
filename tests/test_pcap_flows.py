@@ -104,3 +104,24 @@ def test_dedup_drops_only_close_identical_frames(tmp_path):
     dd, rep = _flows(path, tmp_path, dedup_window_us=100)
     assert raw["n_pkts"].sum() == 4 and dd["n_pkts"].sum() == 3
     assert rep["duplicate_frames_dropped"] == 1
+
+
+def _rst_frame():
+    tcp = dpkt.tcp.TCP(sport=80, dport=40000, seq=1, ack=2, flags=dpkt.tcp.TH_RST | dpkt.tcp.TH_ACK, off=5)
+    ip = dpkt.ip.IP(src=bytes([172, 16, 0, 1]), dst=bytes([192, 168, 10, 51]), p=6, id=0, data=tcp)
+    ip.len = len(ip)
+    return bytes(dpkt.ethernet.Ethernet(src=b"\x00" * 6, dst=b"\x01" * 6, data=ip))
+
+
+def test_dedup_rst_uses_its_own_window(tmp_path):
+    path = tmp_path / "rst.pcap"
+    with open(path, "wb") as f:
+        w = dpkt.pcap.Writer(f)
+        w.writepkt(_rst_frame(), 200.000000)
+        w.writepkt(_rst_frame(), 200.000005)   # identical RST 5 us later: a mirror copy, dropped
+        w.writepkt(_rst_frame(), 200.000050)   # identical RST 45 us later: a second genuine RST, kept
+    dd, rep = _flows(path, tmp_path, dedup_window_us=100, dedup_rst_window_us=10)
+    assert rep["duplicate_frames_dropped"] == 1 and rep["duplicate_rst_dropped"] == 1
+    assert rep["duplicate_rst_kept"] == 1 and dd["n_pkts"].sum() == 2
+    _, rep_all = _flows(path, tmp_path, dedup_window_us=100)
+    assert rep_all["duplicate_frames_dropped"] == 2

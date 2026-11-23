@@ -10,3 +10,10 @@ paths:
 
 labels:
   benign_label: Benign
+
+flows:
+  # Default since 2026-11-23: capture-side duplicate frames dropped, i.e. a frame byte-identical (checksums
+  # included) to one within 100 us; TCP RSTs only within 10 us (src/data/pcap_flows.py,
+  # results/dedup_audit/). Earlier results: results/superseded_captured/, results/superseded_dd100/.
+  dedup_window_us: 100
+  dedup_rst_window_us: 10

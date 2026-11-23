@@ -41,7 +41,8 @@ def _parse_one(args):
     pcap, out, fc = args
     return pcap_to_parquet(pcap, out, fc["k_max"], fc["idle_timeout_s"], fc["active_timeout_s"],
                            fc["tcp_termination"], post_close_grace_s=fc.get("post_close_grace_s", 0),
-                           dedup_window_us=fc.get("dedup_window_us", 0))
+                           dedup_window_us=fc.get("dedup_window_us", 0),
+                           dedup_rst_window_us=fc.get("dedup_rst_window_us"))
 
 
 def parse_captures(cfg, force=False):

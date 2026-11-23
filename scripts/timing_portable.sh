@@ -24,6 +24,7 @@ pack)
   models=$(ls -d results/$exp/seed*/stage1/models results/$exp/seed*/stage2/model)
   tmp=$(mktemp -d)
   git archive --format=tar --prefix=eec/ HEAD | tar -x -C "$tmp"
+  git rev-parse --short HEAD > "$tmp/eec/COMMIT"
   mkdir -p "$tmp/eec/$data"
   cp "$data/flows_labelled.parquet" "$tmp/eec/$data/"
   for m in $models; do mkdir -p "$tmp/eec/$(dirname "$m")"; cp -r "$m" "$tmp/eec/$m"; done

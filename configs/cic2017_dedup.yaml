@@ -4,3 +4,6 @@ extends: cic2017_main.yaml
 
 flows:
   dedup_window_us: 100
+  # TCP RSTs: dropped only when byte-identical (checksums included) to one within 10 us; identical RST
+  # pairs further apart are genuine replies to two segments (DoS_Slow*, GoldenEye: results/dedup_audit/)
+  dedup_rst_window_us: 10

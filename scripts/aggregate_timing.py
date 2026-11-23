@@ -10,7 +10,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.eval.objectives import read_results, write_results  # noqa: E402
 
-ENV = ["machine_label", "cpu_model", "n_cpus", "n_physical_cores", "cpu_max_mhz", "cpu_governor", "ram_gb", "os_kernel",
+ENV = ["machine_label", "git_commit", "cpu_model", "n_cpus", "n_physical_cores", "cpu_max_mhz", "cpu_governor", "ram_gb", "os_kernel",
        "python", "lightgbm", "numpy", "torch", "torch_threads", "omp_num_threads", "cpu_affinity", "timing_status",
        "load_avg_1min_start", "load_avg_1min_end", "load_avg_1min_max", "timing_run_s"]
 
@@ -27,10 +27,10 @@ def collect(exp, name):
 
 def one_machine(df, what):
     """Latency is only comparable on one stated machine: refuse to average across machines."""
-    cols = [c for c in ("machine_label", "cpu_model") if c in df.columns]
+    cols = [c for c in ("machine_label", "cpu_model", "git_commit") if c in df.columns]
     found = df[cols].drop_duplicates()
     if len(found) > 1:
-        raise ValueError(f"{what}: timing rows from more than one machine, move the others away first:\n{found}")
+        raise ValueError(f"{what}: timing rows from more than one machine or code version, move the others away first:\n{found}")
     return df
 
 
@@ -51,7 +51,7 @@ def main(exp="cic2017_main"):
     os.makedirs(out, exist_ok=True)
     r = collect(exp, "replay_timing")
     if r is not None:
-        one_machine(r[r["metric"].isin(["machine_label", "cpu_model"])].pivot_table(
+        one_machine(r[r["metric"].isin(["machine_label", "cpu_model", "git_commit"])].pivot_table(
             index="seed", columns="metric", values="value", aggfunc="first"), "replay_timing")
         wide = r.pivot_table(index="seed", columns="metric", values="value", aggfunc="first")
         num = wide.drop(columns=[c for c in ENV if c in wide.columns]).apply(pd.to_numeric, errors="coerce")

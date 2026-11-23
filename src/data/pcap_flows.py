@@ -315,10 +315,13 @@ class FlowAssembler:
 
 def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_timeout_s=120,
                     tcp_termination="rst_or_bidir_fin", chunk_flows=200_000, progress=True,
-                    post_close_grace_s=0.0, dedup_window_us=0):
+                    post_close_grace_s=0.0, dedup_window_us=0, dedup_rst_window_us=None):
     """Stream one capture into a Parquet file of flows; returns a small summary dict.
-    dedup_window_us > 0 drops a frame byte-identical to one seen within that window: CIC-IDS2017 holds
-    mirror-port copies a few microseconds apart on internal traffic, which real retransmissions are not."""
+    dedup_window_us > 0 drops a frame byte-identical (whole frame, checksums included) to one seen within
+    that window: CIC-IDS2017 holds mirror-port copies a few microseconds apart on internal traffic, which
+    real retransmissions are not. TCP RST frames use dedup_rst_window_us instead (None = same window): two
+    genuine RSTs answering two segments can be byte-identical, so a tighter window keeps them."""
+    rst_window = dedup_window_us if dedup_rst_window_us is None else dedup_rst_window_us
     asm = FlowAssembler(k_max, idle_timeout_s, active_timeout_s, tcp_termination,
                         post_close_grace_s=post_close_grace_s)
     writer = None
@@ -332,7 +335,7 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
             writer = pq.ParquetWriter(out_path, table.schema, compression="zstd")
         writer.write_table(table.cast(writer.schema))
 
-    n_flows = n_dup = 0
+    n_flows = n_dup = n_dup_rst = n_rst_kept = 0
     seen, seen_reset = {}, 0
     with open(pcap_path, "rb") as f:
         reader = _open_reader(f)
@@ -347,8 +350,12 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
                 prev = seen.get(h)
                 seen[h] = ts_us
                 if prev is not None and ts_us - prev <= dedup_window_us:
-                    n_dup += 1
-                    continue
+                    rst = _is_rst(buf, linktype)
+                    if not rst or ts_us - prev <= rst_window:
+                        n_dup += 1
+                        n_dup_rst += rst
+                        continue
+                    n_rst_kept += 1
             try:
                 parsed = parse_packet(buf, linktype)
             except (struct.error, IndexError):
@@ -367,7 +374,16 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
     if writer is not None:
         writer.close()
     return {"pcap": str(pcap_path), "packets": asm.n_packets, "skipped_packets": asm.skipped,
-            "flows": n_flows, "duplicate_frames_dropped": n_dup}
+            "flows": n_flows, "duplicate_frames_dropped": n_dup,
+            "duplicate_rst_dropped": n_dup_rst, "duplicate_rst_kept": n_rst_kept}
+
+
+def _is_rst(buf, linktype):
+    try:
+        p = parse_packet(buf, linktype)
+    except (struct.error, IndexError):
+        return False
+    return p is not None and p[0] == 6 and bool(p[7] & 4)
 
 
 def packet_arrays(df, k_max):

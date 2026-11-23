@@ -5,6 +5,7 @@ latency / throughput number. A timing run is "idle" only if the 1-minute load av
 """
 
 import os
+import subprocess
 import platform
 import threading
 import time
@@ -44,6 +45,22 @@ def physical_cores():
     return len(pairs) or os.cpu_count()
 
 
+def git_commit():
+    """Code version the timings were measured with: `git rev-parse` in a checkout, else the COMMIT file that
+    scripts/timing_portable.sh pack writes into a bundle (git archive has no .git)."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        out = subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                             timeout=10)
+        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip() + ("-dirty" if dirty else "")
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return _read(os.path.join(root, "COMMIT"), "unknown")
+
+
 def machine_columns():
     """What a latency number depends on, so timings from different machines are never mixed silently.
     machine_label comes from EEC_MACHINE (a name the user picks; the hostname is not recorded)."""
@@ -59,7 +76,8 @@ def machine_columns():
         affinity = sorted(os.sched_getaffinity(0))
     except AttributeError:
         affinity = []
-    return {"machine_label": os.environ.get("EEC_MACHINE", "unspecified"), "cpu_model": cpu_model(),
+    return {"machine_label": os.environ.get("EEC_MACHINE", "unspecified"), "git_commit": git_commit(),
+            "cpu_model": cpu_model(),
             "n_cpus": os.cpu_count(), "n_physical_cores": physical_cores(),
             "cpu_max_mhz": round(int(_read("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq", "0")) / 1000),
             "cpu_governor": _read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"),

@@ -39,12 +39,14 @@ OUT = "results/rtt_check"
 LAN = "192.168.10."
 ALPHAS = (0.001, 0.01)
 METHODS = ("union", "crc_rolling")
-# (resolution, flow table): "captured" = as in the PCAPs, "dedup" = duplicate frames dropped (cic2017_dedup)
-VARIANTS = {"cic2017_main": ("full", "captured"), "cic2017_q1ms": ("1 ms", "captured"),
-            "cic2017_notiming_k2": ("full", "captured"), "cic2017_q1ms_notiming_k2": ("1 ms", "captured"),
-            "cic2017_dedup": ("full", "dedup"), "cic2017_dedup_q1ms": ("1 ms", "dedup"),
-            "cic2017_dedup_notiming_k2": ("full", "dedup"), "cic2017_dedup_q1ms_notiming_k2": ("1 ms", "dedup"),
-            "cic2017_dedup_rttnorm": ("full", "dedup"), "cic2017_dedup_q1ms_rttnorm": ("1 ms", "dedup")}
+# (resolution, flow table). Since the dedup-default switch every cic2017_* config is on the deduplicated table
+# (duplicate frames within 100 us dropped, TCP RSTs only within 10 us), so cic2017_main is the full-resolution
+# base and cic2017_dedup is the same model. Captured-table and RST-unexempted (dd100) results:
+# results/superseded_captured/rtt_check, results/superseded_dd100/rtt_check.
+TABLE = "dedup (RST 10 us)"
+VARIANTS = {"cic2017_main": ("full", TABLE), "cic2017_dedup_q1ms": ("1 ms", TABLE),
+            "cic2017_dedup_notiming_k2": ("full", TABLE), "cic2017_dedup_q1ms_notiming_k2": ("1 ms", TABLE),
+            "cic2017_dedup_rttnorm": ("full", TABLE), "cic2017_dedup_q1ms_rttnorm": ("1 ms", TABLE)}
 
 
 def timing_treatment(exp):
@@ -52,7 +54,7 @@ def timing_treatment(exp):
         return "none at k<=2; k>=3 in units of the flow's RTT"
     return "none at k<=2" if "notiming_k2" in exp else "raw"
 EVAL_DEFAULT = list(VARIANTS)
-BASE_MODELS = ["cic2017_main", "cic2017_q1ms", "cic2017_dedup", "cic2017_dedup_q1ms"]
+BASE_MODELS = ["cic2017_main", "cic2017_dedup_q1ms"]
 # log-spaced gap / RTT bins in microseconds, plus "no second packet" / "no handshake" handled as their own bin
 BINS = np.r_[0, 10 ** np.arange(0, 8.01, 0.25)]
 PER_GROUP_ROWS = 20_000
@@ -337,7 +339,7 @@ def evaluate(exps, parts=("as_scored", "recalibrated", "rtt_matched")):
     summarise_eval()
 
 
-def counts(exp="cic2017_dedup", seed=42):
+def counts(exp="cic2017_main", seed=42):
     """LAN -> LAN benign flows, host pairs and activity episodes (one host pair, gaps <= episode_gap_s) per
     split, attack flows / episodes, and the size of the RTT-matched (CEM) calibration and test sets."""
     cfg = cfg_for(exp, seed)
@@ -444,7 +446,7 @@ if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if cmd == "dist":
-        dist(args or ["cic2017_main", "cic2017_dedup"])
+        dist(args or ["cic2017_main"])
     elif cmd == "importance":
         importance(args or BASE_MODELS)
     elif cmd == "eval":
@@ -452,7 +454,7 @@ if __name__ == "__main__":
     elif cmd == "eval_rtt":
         evaluate(args or EVAL_DEFAULT, parts=("rtt_matched",))
     elif cmd == "counts":
-        counts(*(args[:1] or ["cic2017_dedup"]))
+        counts(*(args[:1] or ["cic2017_main"]))
     elif cmd == "eval_summary":
         summarise_eval()
     elif cmd == "episodes":
