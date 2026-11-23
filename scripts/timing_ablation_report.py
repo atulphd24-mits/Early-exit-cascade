@@ -1,4 +1,4 @@
-"""Paper 3 timing ablation: main vs timing-removed variants, mean +/- std over seeds.
+"""Paper 4 timing ablation: main vs timing-removed variants, mean +/- std over seeds.
 Reads each variant's M7 baselines and M5 per-family tables; writes results/timing_ablation/.
 Latency columns are left out on purpose: these runs share the server, so only traffic-time
 response metrics (time-to-detect, packets) and detection are compared."""

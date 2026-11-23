@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 3 headline curve: Stage 1 + Stage 2 for the host-feature variants at 1 / 10 / 100 ms (5 seeds, one
+# Paper 4 headline curve: Stage 1 + Stage 2 for the host-feature variants at 1 / 10 / 100 ms (5 seeds, one
 # chain per resolution), then `artefact_test.py curve` over all 12 variants. Detached-safe:
 #   setsid nohup scripts/run_artefact_curve.sh > results/logs/artefact_curve.log 2>&1 &
 set -uo pipefail

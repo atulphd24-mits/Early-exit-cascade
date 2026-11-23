@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 3 timing ablation: Stage 1, Stage 2, M5 and M7 per variant and seed. Variants run in parallel;
+# Paper 4 timing ablation: Stage 1, Stage 2, M5 and M7 per variant and seed. Variants run in parallel;
 # seed 42 comes first so the direction of the result is known early. Latency is not measured here.
 # Run detached:  setsid nohup scripts/run_timing_ablation.sh > results/logs/timing_ablation.log 2>&1 &
 set -uo pipefail

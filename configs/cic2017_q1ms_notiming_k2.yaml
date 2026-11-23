@@ -1,4 +1,4 @@
-# RTT check (Paper 3): main experiment with every timing feature dropped at k <= 2 (host_agnostic_q1ms_notiming_k2, src/data/prefix_features.py).
+# RTT check (Paper 4, objective 2): main experiment with every timing feature dropped at k <= 2 (host_agnostic_q1ms_notiming_k2, src/data/prefix_features.py).
 extends: cic2017_main.yaml
 
 features:

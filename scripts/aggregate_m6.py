@@ -21,7 +21,7 @@ METRICS = ["detection", "alert_reduction_ratio", "attack_alert_reduction", "fals
            "incidents_per_episode_median", "incident_purity", "incident_type_accuracy",
            "incident_class_purity_mean", "correlation_us_per_alert"]
 SERIES_ORDER = [("crc_weighted", "src_dst"), ("crc_weighted", "src_dst_type"), ("union", "src_dst"), ("union", "src_dst_type")]
-OPERATING_POINT = {0.001: "headline (Paper 2)", 0.01: "guarantee check"}
+OPERATING_POINT = {0.001: "headline (Paper 4)", 0.01: "guarantee check"}
 LABEL = {"crc_weighted": "CRC weighted", "union": "union bound", "src_dst_type": "(src, dst, type)", "src_dst": "(src, dst)"}
 
 

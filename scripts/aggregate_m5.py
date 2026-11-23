@@ -20,7 +20,7 @@ METHODS = ["union", "crc", "crc_rolling", "crc_weighted"]
 NAMES = {"union": "union bound", "crc": "CRC", "crc_rolling": "CRC rolling", "crc_weighted": "CRC recency-weighted"}
 
 
-OPERATING_POINT = {0.001: "headline (Paper 2)", 0.01: "guarantee check"}
+OPERATING_POINT = {0.001: "headline (Paper 4)", 0.01: "guarantee check"}
 FIXED_TARGETS = [10, 25, 50, 100, 200, 500]   # false alerts per day
 CURVE_METHODS = ["union", "crc_rolling", "crc_weighted"]
 

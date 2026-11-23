@@ -1,11 +1,11 @@
 """
-Artefact test for the early exits (Paper 2 / Paper 3): what do the k = 1-2 Stage 1 decisions rest on?
+Artefact test for the early exits (Paper 4): what do the k = 1-2 Stage 1 decisions rest on?
 
   python scripts/artefact_test.py importance [exp ...]   SHAP + gain per feature group at k = 1, 2, per family
   python scripts/artefact_test.py families  [exp ...]    cascade per family: detection, packets, exits at k <= 2
   python scripts/artefact_test.py ecn                    ECE / CWR bits in the first packet, attack vs benign
   python scripts/artefact_test.py curve     [exp ...]    cascade overall per timestamp resolution, with and
-                                                         without host features (Paper 3 headline curve)
+                                                         without host features (Paper 4 response-time headline curve)
 
 Default experiment for importance: cic2017_main; for families: main and the timing / host-feature
 variants that have Stage 1 and Stage 2 models. Writes results/artefact_test/.

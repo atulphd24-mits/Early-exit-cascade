@@ -1,5 +1,5 @@
 """
-RTT / topology check on CIC-IDS2017 (Paper 3): is the 2-packet early exit network distance?
+RTT / topology check on CIC-IDS2017 (Paper 4, objective 2): is the 2-packet early exit network distance?
 
   python scripts/rtt_check.py dist [exp ...]           a. packet-1 -> packet-2 gap and SYN -> SYN-ACK RTT,
                                                           per attack family and per benign path

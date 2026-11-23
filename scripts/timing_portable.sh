@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 3 latency pass, runnable on any machine: latency only has to be measured consistently on ONE stated
+# Paper 4 latency pass, runnable on any machine: latency only has to be measured consistently on ONE stated
 # machine. Two steps:
 #
 #   scripts/timing_portable.sh pack [exp] [out.tar.gz]

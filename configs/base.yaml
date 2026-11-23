@@ -76,7 +76,7 @@ m5:                         # Milestone 5: cascade-wide false-alarm control
 
 m6:                         # Milestone 6: alert deduplication and correlation
   methods: [crc_weighted, crc_rolling, union]
-  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]   # full sweep; 0.1% = Paper 2 headline, 1% = guarantee check
+  alphas: [0.001, 0.005, 0.01, 0.02, 0.05]   # full sweep; 0.1% = Paper 4 headline, 1% = guarantee check
   windows_s: [0, 10, 60, 300, 3600]   # 0 = no correlation (every alert is an incident)
   type_head: {cap_per_k: 20000, min_per_family: 1500, early_stopping: 30}
 

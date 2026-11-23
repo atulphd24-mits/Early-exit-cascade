@@ -4,8 +4,8 @@ Redraw every figure from the saved results CSVs (no retraining, no rescoring).
   python scripts/make_figures.py --objective obj1|obj2|all
 
 Figures go to results/figures/<objective>/<run>__<name>.{pdf,png}; each figure's objective is
-registered in src/eval/objectives.FIGURES (obj1 = Paper 2, detection / false alarms;
-obj2 = Paper 3, response time / early exit; shared = both folders).
+registered in src/eval/objectives.FIGURES (Paper 4: obj1 = detection / false alarms;
+obj2 = response time / early exit; shared = both folders).
 """
 
 import argparse

@@ -4,7 +4,8 @@ Stage 1 (LightGBM) scores each flow after every packet k = 1..20. A class-condit
 split-conformal set decides whether to alert, dismiss or wait for another packet. Flows still
 ambiguous at k_max go to Stage 2 (LightGBM + benign-trained autoencoder). The false-alarm
 budget alpha is split across all exits, so the end-to-end false-alarm rate stays at or below
-alpha. Alerts are then deduplicated and correlated.
+alpha. Alerts are then deduplicated and correlated by a simple supporting component (the main
+alert-correlation contribution belongs to a separate paper).
 
 ## Setup
 
@@ -19,7 +20,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # CPU-only 
 - `src/models`: Stage 1 and Stage 2 models, autoencoder
 - `src/conformal`: class-conditional conformal, rolling calibration, alpha allocation, CRC
 - `src/cascade`: decision policy, streaming replay, timing
-- `src/correlation`: alert deduplication and sliding-window grouping
+- `src/correlation`: alert deduplication and sliding-window grouping (a simple supporting component, not a
+  contribution of this paper)
 - `src/baselines`, `src/eval`, `scripts/`, `tests/`, `configs/`
 
 Splits are always time-ordered and never random. Inference is timed with `n_jobs=1`.
@@ -64,11 +66,12 @@ dropped and RSTs dropped / kept: `results/dedup_audit/per_capture.csv`. Results 
 the first deduplicated table (RSTs within 100 us) are kept in `results/superseded_captured/` and
 `results/superseded_dd100/` for comparison only.
 
-## Results layout: two papers
+## Results layout: Paper 4, two objectives
 
-The results feed two papers: **obj1** = Paper 2 (detection accuracy, false alarms, conformal
-FAR guarantee) and **obj2** = Paper 3 (response time, early exit, latency, throughput); **shared**
-metrics (alert reduction ratio, data-description tables) belong to both.
+The codebase feeds one paper, **Paper 4**, which covers two objectives. The obj1 / obj2 tags organise
+its sections: **obj1** = detection accuracy, false alarms, conformal FAR guarantee; **obj2** = response
+time, early exit, latency, throughput; **shared** metrics (alert reduction ratio, data-description
+tables) belong to both.
 
 - Every results CSV has an `objective` column. Metric columns are mapped to an objective by
   `src/eval/objectives.py`; a table mixing objectives is written as `name.obj1.csv` /

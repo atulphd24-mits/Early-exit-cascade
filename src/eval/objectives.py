@@ -1,10 +1,11 @@
 """
-Objective tagging of results (the codebase feeds two papers).
+Objective tagging of results. The codebase feeds one paper (Paper 4) with two objectives; the tags
+organise its sections.
 
-  obj1   Paper 2 - detection accuracy and false alarms: detection rate, precision, F1, MCC, FPR,
+  obj1   Paper 4, objective 1 - detection accuracy and false alarms: detection rate, precision, F1, MCC, FPR,
          false alarms per 10k benign, observed FAR vs alpha (and the conformal thresholds /
          lambda that control it), leave-one-attack-out and cross-dataset accuracy.
-  obj2   Paper 3 - response time: time-to-detect, packets used, latency, throughput, fraction of
+  obj2   Paper 4, objective 2 - response time: time-to-detect, packets used, latency, throughput, fraction of
          flows exiting at Stage 1 (escalation), early-exit decision shares, delay-vs-FAR frontier.
   shared reported in both: alert reduction ratio; data-description tables (sanity reports).
 
