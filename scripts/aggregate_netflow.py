@@ -21,6 +21,22 @@ METRICS = ["far_mean", "far_worst_period", "far_mean_over_alpha", "far_worst_ove
            "attack_share_worst_period", "n_periods_no_benign"]
 
 
+def aci_role(row):
+    """Paper role of each ACI variant: corrected denominator + skip guard, no bound, is the main method; the
+    alpha_t bound is reported as an ablation (it fails on ToN-IoT original: alpha_t cannot fall below a/4)."""
+    if row["method"] != "ACI":
+        return "reference"
+    s = row["setting"]
+    bound, skip = "alpha_t in" in s, "skip if" in s
+    if "corrected" in s and skip and not bound:
+        return "main"
+    if bound:
+        return "ablation: bound" + (" + skip" if skip else "")
+    if "benign denominator" in s:
+        return "oracle (benign labels)"
+    return "ablation: no skip" if "corrected" in s else "ablation: total denominator"
+
+
 def main():
     exps = sys.argv[1:] or sorted(os.path.basename(p) for p in glob.glob("results/nf_*"))
     frames, periods = [], []
@@ -42,6 +58,7 @@ def main():
     agg["n_seeds"] = df.groupby(KEYS)["seed"].nunique()
     agg = agg.reset_index()
     agg["alpha"] = agg["alpha"].where(agg["alpha"] >= 0)
+    agg.insert(3, "role", agg.apply(aci_role, axis=1))
     write_results(agg, "results/netflow_summary/stress.csv")
     per = pd.concat(periods).groupby(["experiment", "period"])[["attack_share", "n_flows"] +
                                                               (["n_benign"] if "n_benign" in periods[0] else [])].mean()
