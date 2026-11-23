@@ -82,7 +82,7 @@ def run_replay(cfg, alpha=0.01, max_flows=None, log=print, write=True):
     # streaming replay
     df = split["test"]
     arr = PrefixData(df, k_max, cfg["features"]["use_dst_port"], cfg["features"].get("drop", []), fset).arrays
-    cols = s1.booster(1).feature_name()
+    cols = {k: s1.booster(k).feature_name() for k in range(1, k_max + 1)}   # per k: sets may differ by k
     proto = df["proto"].to_numpy()
     X2 = stage2_features(df, fset).to_numpy(np.float32)   # the flow meter's full-flow stats at flow end
     end_delay = np.select([np.isin(test["end"], ["fin", "rst"]), test["end"] == "idle"],

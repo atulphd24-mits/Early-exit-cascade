@@ -3,3 +3,10 @@ extends: cic2017_dedup.yaml
 
 features:
   set: host_agnostic_notiming_k2
+
+# Guida et al. comparison with feature parity (same features as this main model): k = 1..10 for the k chosen on
+# validation, RTT-matched evaluation at k = 3. TRIAGE is full-flow, unaffected by k <= 2 timing: run on cic2017_main.
+external:
+  which: [guida_rf]
+  guida_k: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  rtt_matched_k: [3]

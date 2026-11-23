@@ -77,18 +77,32 @@ def cutoff_features(d, k, feature_set, rows=None):
     return X.iloc[order].reset_index(drop=True)
 
 
+def _decision_times(d, k, k_max, grace, idle):
+    """Packet k for flows reaching it, flow end (+ grace / idle) for shorter flows (the cascade's rule)."""
+    reached = d["n_pkts"] >= k
+    r = np.arange(len(reached))
+    return np.where(reached, d["first"] + d["t"][r, min(k, k_max) - 1].astype(np.int64), end_time(d, grace, idle))
+
+
 def guida_rf(split, cfg, log=print):
-    """Rows (one per k and alpha) for the Guida et al. random forest at alpha-matched FAR."""
+    """Rows for the Guida et al. random forest at alpha-matched FAR: per k (external.guida_k) and alpha on the test
+    split (split = test) and on the validation split (split = val, threshold from calib) for choosing k; the
+    RTT-matched evaluation for the k in external.rtt_matched_k. Per-flow calib / test scores are saved
+    (guida_scores_k<k>.npz) for the per-episode comparison."""
     seed, fc = cfg["seed"], cfg["flows"]
     k_max, fset = fc["k_max"], cfg["features"].get("set", "all")
     grace, idle = fc["post_close_grace_s"], fc["idle_timeout_s"]
+    ext = cfg.get("external", {})
+    ks, rtt_ks = ext.get("guida_k", GUIDA_K), set(ext.get("rtt_matched_k", []))
+    out = os.path.join(cfg["paths"]["results"], cfg["name"], "external")
     pk = cfg["stage1"]["per_k"]
-    d = {s: flow_meta(split[s], k_max) for s in ("train", "calib", "test")}
-    test, cal = d["test"], d["calib"]
-    ep = episode_ids(test, cfg["splits"]["episode_gap_s"])
+    d = {s: flow_meta(split[s], k_max) for s in ("train", "val", "calib", "test")}
+    cal = d["calib"]
+    ep = {s: episode_ids(d[s], cfg["splits"]["episode_gap_s"]) for s in ("val", "test")}
     threads = int(os.environ.get("EEC_THREADS", cfg["stage1"]["params"].get("n_jobs", 16)))
+    matched = _rtt_matched_split(split, seed) if rtt_ks else None
     rows = []
-    for k in GUIDA_K:
+    for k in ks:
         rng = np.random.default_rng(seed * 1000 + 800 + k)
         tr_rows = sample_rows(d["train"]["family"], pk["train_cap"], cfg["stage1"]["min_per_family"], rng)
         Xtr = cutoff_features(d["train"], k, fset, tr_rows)
@@ -98,17 +112,56 @@ def guida_rf(split, cfg, log=print):
         rf.fit(Xtr, d["train"]["family"][np.sort(tr_rows)])
         fit_s = time.time() - t0
         b = list(rf.classes_).index(BENIGN)
-        score = {s: 1.0 - rf.predict_proba(cutoff_features(d[s], k, fset))[:, b] for s in ("calib", "test")}
+        score = {s: 1.0 - rf.predict_proba(cutoff_features(d[s], k, fset))[:, b] for s in ("val", "calib", "test")}
+        np.savez_compressed(os.path.join(out, f"guida_scores_k{k}.npz"), calib=score["calib"], test=score["test"])
         log(f"[ext] guida_rf k={k}: {len(tr_rows):,} training flows, {Xtr.shape[1]} features, fit {fit_s:.0f} s")
-        reached = test["n_pkts"] >= k
-        r = np.arange(len(reached))
-        kk = np.minimum(k, test["n_pkts"])
-        t_dec = np.where(reached, test["first"] + test["t"][r, np.minimum(k, k_max) - 1].astype(np.int64),
-                         end_time(test, grace, idle))
-        for alpha in cfg["m7"]["alphas"]:
-            alert = conformal_alert(score["calib"], cal["y"], score["test"], alpha, seed * 1000 + 810 + k)
-            rows.append(_row("guida_rf", f"k={k}", alpha, alert, test, t_dec, kk, ep, cfg,
-                             fit_s=fit_s, n_train=len(tr_rows)))
+        for s in ("test", "val"):
+            t_dec = _decision_times(d[s], k, k_max, grace, idle)
+            for alpha in cfg["m7"]["alphas"]:
+                alert = conformal_alert(score["calib"], cal["y"], score[s], alpha, seed * 1000 + 810 + k)
+                rows.append({"split": s, **_row("guida_rf", f"k={k}", alpha, alert, d[s], t_dec,
+                                                np.minimum(k, d[s]["n_pkts"]), ep[s], cfg, k=k, fit_s=fit_s,
+                                                n_train=len(tr_rows))})
+        if k in rtt_ks:
+            rows += _guida_rtt_matched(rf, b, matched, k, cfg, fset)
+    return rows
+
+
+def _rtt_check():
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "scripts", "rtt_check.py")
+    spec = importlib.util.spec_from_file_location("rtt_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _rtt_matched_split(split, seed):
+    """The same CEM-matched calibration and test flows as the cascade's RTT check (scripts/rtt_check.py)."""
+    return _rtt_check()._rtt_matched(split, seed)
+
+
+def _guida_rtt_matched(rf, b, matched, k, cfg, fset):
+    """Guida RF at k on TCP handshakes matched on SYN -> SYN-ACK RTT, threshold recalibrated on the matched benign
+    calibration flows; metrics and host-pair / episode bootstrap CIs exactly as scripts/rtt_check.py."""
+    rc = _rtt_check()
+    seed, fc = cfg["seed"], cfg["flows"]
+    dm = {s: flow_meta(matched[s], fc["k_max"]) for s in ("calib", "test")}
+    sc = {s: 1.0 - rf.predict_proba(cutoff_features(dm[s], k, fset))[:, b] for s in dm}
+    test, df = dm["test"], matched["test"]
+    stage = np.ones(len(test["y"]), int)
+    exit_k = np.minimum(k, test["n_pkts"])
+    t_dec = _decision_times(test, k, fc["k_max"], fc["post_close_grace_s"], fc["idle_timeout_s"])
+    att, ben = (test["y"] == 1).astype(float), (test["y"] == 0).astype(float)
+    rows = []
+    for alpha in rc.ALPHAS:
+        alert = conformal_alert(sc["calib"], dm["calib"]["y"], sc["test"], alpha, seed * 1000 + 830 + k)
+        m = rc._metrics(test, alert, stage, exit_k, t_dec, test["n_pkts"], att, ben, alpha,
+                        np.random.default_rng(seed * 1000 + 17))
+        ci = rc._cluster_ci(df, test, alert, stage, exit_k, ben > 0, alpha, seed)
+        rows.append({"split": "test, TCP handshakes RTT-matched (CEM), recalibrated on matched benign",
+                     "baseline": "guida_rf", "variant": f"k={k}", "alpha": alpha, "k": k, **m, **ci})
     return rows
 
 
@@ -164,19 +217,50 @@ def _row(name, variant, alpha, alert, test, t_dec, packets, ep, cfg, **extra):
             **response_metrics(alert, y, t_dec, test["first"], np.asarray(packets), ep), **extra}
 
 
+SMALLEST_K_TOLERANCE = 0.005   # 0.5 percentage points of detection
+
+
+def select_k(df):
+    """Fixed-k baseline with k chosen fairly, per alpha at the alpha-matched threshold, reported on test:
+      max validation detection    the k with the highest validation detection (ties: smaller k);
+      smallest k within 0.5 pt    the smallest k whose validation detection is within 0.5 percentage points of
+                                  the best k's;
+      oracle k on test            the k with the highest test detection (ties: smaller k), an upper bound only."""
+    g = df[df["baseline"] == "guida_rf"]
+    out = []
+    for alpha, a in g.groupby("alpha"):
+        val = a[a["split"] == "val"].sort_values(["detection", "k"], ascending=[False, True])
+        test = a[a["split"] == "test"].sort_values(["detection", "k"], ascending=[False, True])
+        picks = []
+        if len(val):
+            best = val.iloc[0]["detection"]
+            picks += [("k chosen on validation: max detection", int(val.iloc[0]["k"])),
+                      ("k chosen on validation: smallest k within 0.5 pt of best",
+                       int(val[val["detection"] >= best - SMALLEST_K_TOLERANCE]["k"].min()))]
+        if len(test):
+            picks.append(("oracle k on test (upper bound)", int(test.iloc[0]["k"])))
+        for name, k in picks:
+            r = a[(a["split"] == "test") & (a["k"] == k)].iloc[0].to_dict()
+            out.append({**r, "variant": name, "chosen_k": k})
+    return pd.DataFrame(out)
+
+
 def run_external(cfg, log=print, which=("guida_rf", "triage")):
     out = os.path.join(cfg["paths"]["results"], cfg["name"], "external")
     os.makedirs(out, exist_ok=True)
     split = load_all(cfg)
     rows = []
+    which = cfg.get("external", {}).get("which", which)
     if "guida_rf" in which:
         rows += guida_rf(split, cfg, log)
     if "triage" in which:
-        rows += triage(split, cfg, log)
+        rows += [{"split": "test", **r} for r in triage(split, cfg, log)]
     df = pd.DataFrame(rows)
+    if "guida_rf" in which:
+        df = pd.concat([df, select_k(df)], ignore_index=True)
     write_results(df, os.path.join(out, "external_baselines.csv"))
     pd.set_option("display.width", 250)
-    log(df[df["alpha"].isin([0.001, 0.01]) | df["alpha"].isna()][
+    log(df[(df["split"] == "test") & (df["alpha"].isin([0.001, 0.01]) | df["alpha"].isna())][
         ["baseline", "variant", "alpha", "detection", "far", "false_alerts_per_day", "episode_detection",
          "episode_ttd_median_s", "ttd_flow_median_s"]].round(5).to_string(index=False))
     return df

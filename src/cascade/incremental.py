@@ -45,7 +45,8 @@ class _Acc:
 
 
 class FlowFeatures:
-    """Running Stage 1 features of one flow; add() one packet, then vector(k) after packet k."""
+    """Running Stage 1 features of one flow; add() one packet, then vector(k) after packet k.
+    columns: the model's feature names, or {k: names} when they differ by k (e.g. no timing at k <= 2)."""
 
     def __init__(self, columns, proto, k_max, dst_port=None):
         self.columns, self.proto, self.k_max, self.dst_port = columns, proto, k_max, dst_port
@@ -124,4 +125,5 @@ class FlowFeatures:
             if p is None:
                 p = (NAN, NAN, NAN, NAN, NAN)
             f[f"pos_size_{i}"], f[f"pos_dir_{i}"], f[f"pos_pay_{i}"], f[f"pos_iat_{i}"], f[f"pos_flags_{i}"] = p
-        return np.array([f[c] for c in self.columns], dtype=np.float32)
+        cols = self.columns[k] if isinstance(self.columns, dict) else self.columns
+        return np.array([f[c] for c in cols], dtype=np.float32)

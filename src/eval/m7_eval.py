@@ -69,7 +69,7 @@ def micro_costs(ctx, cfg, n=1500, seed=0):
     k_max = cfg["flows"]["k_max"]
     arr = PrefixData(df, k_max, cfg["features"]["use_dst_port"], cfg["features"].get("drop", []),
                      cfg["features"].get("set", "all")).arrays
-    cols = s1.booster(1).feature_name()
+    cols = {k: s1.booster(k).feature_name() for k in range(1, k_max + 1)}   # per k: sets may differ by k
     proto = df["proto"].to_numpy()
     rng = np.random.default_rng(seed)
     rows = rng.choice(len(df), size=min(n, len(df)), replace=False)
