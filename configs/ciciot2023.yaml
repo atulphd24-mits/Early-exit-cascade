@@ -1,0 +1,35 @@
+# CIC-IoT-2023 (Neto et al. 2023), second packet dataset of Paper 4. One PCAP folder per class (attack or
+# Benign_Final), split by tcpdump into files of <= 2 GB. Main model settings: host-agnostic features, no timing at
+# k <= 2. Labels: rule (b) for every reported result (flows of the attacking devices = attack, the rest = benign
+# background), rule (a) (every flow labelled by its folder) only for the per-file leakage check.
+extends: base.yaml
+dataset: ciciot2023
+
+paths:
+  pcap_dir: /home/ccc/jupyter/Datasets/CIC_IOT_Dataset2023/PCAP
+  pcap_recursive: true
+
+flows:
+  keep_mac: true            # Ethernet addresses identify the sending device on the testbed LAN, spoofed IPs or not
+  n_workers: 8
+
+features:
+  set: host_agnostic_notiming_k2
+
+labels:
+  ambiguous:
+    drop: true              # rule (b) exclusions (attacker -> gateway / multicast / non-victim) are flagged here
+
+ciciot:
+  attack_cap_per_class: 100000   # DDoS / DoS / Mirai attack flows kept per class (Guida et al.'s flood cap)
+  cap_seed: 0                    # fixed: the table is built once, not per training seed
+
+fragments:
+  drop: false               # payload-less SYN-less flows are the ACK / RST-FIN / PSH-ACK floods here; counted only
+
+splits:
+  # Within each capture (class folder, its tcpdump files in time order), flows are cut by start time into
+  # train -> val -> calib -> test blocks with a 60 s embargo. Every class is in every split.
+  protocol: within_capture_blocks
+  fractions: {train: 0.6, val: 0.1, calib: 0.1, test: 0.2}
+  embargo_s: 60

@@ -107,8 +107,22 @@ def day_order(ts_us, assignment, tz_offset_h=0):
     return split
 
 
+def within_capture_blocks(ts_us, capture, fractions, embargo_s=60):
+    """CIC-IoT-2023: each capture (one class folder, its tcpdump files in time order) is cut by flow start time
+    into consecutive blocks train -> val -> calib -> test (fractions of its flows), with the embargo between blocks."""
+    ts = np.asarray(ts_us, dtype=np.int64)
+    capture = np.asarray(capture)
+    split = np.empty(len(ts), dtype=object)
+    for c in np.unique(capture):
+        rows = np.flatnonzero(capture == c)
+        split[rows] = _cut(ts[rows], ts[rows], fractions, int(embargo_s * 1e6))
+    return split
+
+
 def make_splits(df, cfg):
     sc = cfg["splits"]
+    if sc["protocol"] == "within_capture_blocks":
+        return within_capture_blocks(df["first_ts_us"], df["capture"], sc["fractions"], sc.get("embargo_s", 60))
     if sc["protocol"] == "within_day_blocks":
         return within_day_blocks(df["first_ts_us"], df["family"], df["y"], sc["fractions"],
                                  sc.get("embargo_s", 60), sc.get("episode_gap_s", 600),

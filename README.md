@@ -99,6 +99,38 @@ own metrics (`src/eval/external_baselines.py`, stage `external`; summary `script
   bounds the miss rate, not the false-alarm rate, so its realised FAR is reported as is; decisions are at flow end
   (+ grace / idle), analyst time excluded.
 
+## CIC-IoT-2023 protocol
+
+Second packet dataset (`configs/ciciot2023.yaml`; parse with `--stage parse`, label and split with
+`--stage prepare` -> `src/data/ciciot.py`). One PCAP folder per class, split by tcpdump into files of <= 2 GB;
+the files of a folder are contiguous in time and each folder was recorded on its own day(s).
+
+- **Flows**: same assembler as CIC-IDS2017 (120 s idle / active timeout, 5 s post-close grace), no duplicate-frame
+  removal; Ethernet addresses are kept (`flows.keep_mac`). The residual-fragment filter is not applied (the ACK,
+  RST-FIN and PSH-ACK floods are payload-less SYN-less flows); its count is reported only. Non-first IP fragments
+  are skipped by the parser, so a fragmentation flood is represented by its first fragments.
+- **Labels, rule (b), every reported result**: a flow of an attack folder is an attack iff one endpoint is an
+  attacking device and the other a victim (web attacks: the three Raspberry Pi web servers of the victims list;
+  all other classes: any unicast IoT device). Devices are matched by MAC address, which survives IP spoofing on
+  the testbed's single switched LAN. The seven attacking Raspberry Pis are the Pi addresses that are not on the
+  victims list and send millions of packets in the DDoS folders but < 100 in Benign_Final
+  (`results/ciciot2023/sanity/ciciot_devices.csv`). Attacker flows to the gateway, to multicast / broadcast, and
+  (web attacks) to non-victims are excluded; every other flow is benign background; Benign_Final is benign.
+  Per class: attack, background and excluded flows and the exclusion rate, `results/ciciot2023/sanity/ciciot_labels.csv`.
+  Guida et al.'s repository labels CIC-IoT-2023 by folder only (no address matching; its `tables/exclusion`
+  covers CIC-IDS2017/2018), so this matching is ours.
+- **Labels, rule (a), leakage check only**: every flow takes its folder's label (the dataset's and Guida et al.'s
+  rule). `scripts/ciciot_leakage.py` asks whether the capture or file of a flow is predictable without any attack
+  (background flows labelled by folder; flows labelled by tcpdump file) and what a rule (a) model alerts on.
+- **Attack-flow cap**: as in Guida et al. (100,000 flows per DDoS / DoS / Mirai class), at most 100,000 rule (b)
+  attack flows per such class, drawn uniformly with a fixed seed (`ciciot.attack_cap_per_class`, `cap_seed: 0`);
+  benign flows are never subsampled.
+- **Split**: time-ordered within each capture (class folder): its flows, by start time, are cut into
+  train (60%) -> val (10%) -> calibration (10%) -> test (20%) with a 60 s embargo between blocks
+  (`splits.protocol: within_capture_blocks`). Every class appears in every split; the test split is the end of
+  every capture. Counts per class and split: `results/ciciot2023/sanity/ciciot_split_counts.csv`. A folder may
+  hold several recording sessions (DDoS-HTTP_Flood: 2022-09-14 and 2022-11-07), which are kept in time order.
+
 ## Results layout: Paper 4, two objectives
 
 The codebase feeds one paper, **Paper 4**, which covers two objectives. The obj1 / obj2 tags organise

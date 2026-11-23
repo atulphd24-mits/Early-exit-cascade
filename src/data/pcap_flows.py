@@ -41,7 +41,7 @@ def _new_dir_stats():
 class _Flow:
     __slots__ = ("src_b", "src", "sport", "dst", "dport", "proto", "first", "last", "k_max", "pk", "st",
                  "flags", "a_n", "a_sum", "a_sq", "a_min", "a_max", "fin_seen", "init_win",
-                 "act_start", "act", "idle", "closed_at", "close_reason", "n_late")
+                 "act_start", "act", "idle", "closed_at", "close_reason", "n_late", "mac")
 
     def __init__(self, ts, src_b, src, sport, dst, dport, proto, k_max):
         self.src_b = src_b                            # raw source address, for direction checks
@@ -60,6 +60,7 @@ class _Flow:
         self.closed_at = None                          # FIN/RST time while in the grace period
         self.close_reason = None
         self.n_late = 0                                # packets attached during the grace period
+        self.mac = None                                # (src, dst) Ethernet address of the first frame (keep_mac)
 
     def add(self, ts, d, size, pay, flags, hdr, win):
         if len(self.pk) < self.k_max:
@@ -236,7 +237,12 @@ class FlowAssembler:
         return s
 
     def _finish(self, key, reason):
-        self.done.append(self.flows.pop(key).row(reason))
+        flow = self.flows.pop(key)
+        row = flow.row(reason)
+        mac = getattr(flow, "mac", None)
+        if mac is not None:   # Ethernet source / destination of the flow's first frame (keep_mac)
+            row["src_mac"], row["dst_mac"] = mac[0].hex(":"), mac[1].hex(":")
+        self.done.append(row)
 
     def _close(self, key, flow, ts_us, reason):
         if self.grace <= 0:
@@ -244,7 +250,7 @@ class FlowAssembler:
         else:
             flow.closed_at, flow.close_reason = ts_us, reason
 
-    def add(self, ts_us, parsed):
+    def add(self, ts_us, parsed, mac=None):
         self.n_packets += 1
         if parsed is None:
             self.skipped += 1
@@ -273,6 +279,8 @@ class FlowAssembler:
                 flow = None
         if flow is None:
             flow = _Flow(ts_us, src, self._ip(src), sport, self._ip(dst), dport, proto, self.k_max)
+            if mac is not None:
+                flow.mac = mac
             self.flows[key] = flow
         d = 0 if (src == flow.src_b and sport == flow.sport) else 1
         flow.add(ts_us, d, ip_len, pay, flags, hdr, win)
@@ -315,13 +323,15 @@ class FlowAssembler:
 
 def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_timeout_s=120,
                     tcp_termination="rst_or_bidir_fin", chunk_flows=200_000, progress=True,
-                    post_close_grace_s=0.0, dedup_window_us=0, dedup_rst_window_us=None):
+                    post_close_grace_s=0.0, dedup_window_us=0, dedup_rst_window_us=None, keep_mac=False):
     """Stream one capture into a Parquet file of flows; returns a small summary dict.
     dedup_window_us > 0 drops a frame byte-identical (whole frame, checksums included) to one seen within
     that window: CIC-IDS2017 holds mirror-port copies a few microseconds apart on internal traffic, which
     real retransmissions are not. TCP RST frames use dedup_rst_window_us instead (None = same window, 0 = RSTs
     never dropped): two
-    genuine RSTs answering two segments can be byte-identical, so a tighter window keeps them."""
+    genuine RSTs answering two segments can be byte-identical, so a tighter window keeps them.
+    keep_mac: add src_mac / dst_mac (Ethernet addresses of the first frame) to every flow row; on a switched LAN they
+    identify the sending device even when the IP source is spoofed (CIC-IoT-2023 labelling)."""
     rst_window = dedup_window_us if dedup_rst_window_us is None else dedup_rst_window_us
     asm = FlowAssembler(k_max, idle_timeout_s, active_timeout_s, tcp_termination,
                         post_close_grace_s=post_close_grace_s)
@@ -361,7 +371,8 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
                 parsed = parse_packet(buf, linktype)
             except (struct.error, IndexError):
                 parsed = None
-            asm.add(int(round(ts * 1e6)), parsed)
+            mac = (buf[6:12], buf[0:6]) if keep_mac and linktype == dpkt.pcap.DLT_EN10MB else None
+            asm.add(int(round(ts * 1e6)), parsed, mac)
             if len(asm.done) >= chunk_flows:
                 rows = asm.pop_done()
                 n_flows += len(rows)

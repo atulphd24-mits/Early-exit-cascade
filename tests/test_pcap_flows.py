@@ -127,3 +127,15 @@ def test_dedup_rst_uses_its_own_window(tmp_path):
     assert rep_all["duplicate_frames_dropped"] == 2
     dd0, rep0 = _flows(path, tmp_path, dedup_window_us=100, dedup_rst_window_us=0)
     assert rep0["duplicate_frames_dropped"] == 0 and dd0["n_pkts"].sum() == 3
+
+
+def test_keep_mac_records_first_frame_addresses(tmp_path):
+    path = tmp_path / "mac.pcap"
+    with open(path, "wb") as f:
+        w = dpkt.pcap.Writer(f)
+        w.writepkt(_udp_frame(b"a"), 1.0)
+        w.writepkt(_udp_frame(b"b"), 1.1)
+    plain, _ = _flows(path, tmp_path)
+    assert "src_mac" not in plain.columns
+    df, _ = _flows(path, tmp_path, keep_mac=True)
+    assert df["src_mac"].iloc[0] == "02:02:02:02:02:02" and df["dst_mac"].iloc[0] == "04:04:04:04:04:04"

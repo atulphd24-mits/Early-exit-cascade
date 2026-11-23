@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import data_dir, load_config, set_seed  # noqa: E402
 from src.data.ambiguous import ambiguous_mask, ambiguous_report  # noqa: E402
+from src.data.ciciot import prepare_ciciot  # noqa: E402
 from src.data.fragments import fragment_mask, fragment_report  # noqa: E402
 from src.data.labels import binarize, join_labels, load_label_csvs  # noqa: E402
 from src.data.pcap_flows import pcap_to_parquet  # noqa: E402
@@ -43,7 +44,7 @@ def _parse_one(args):
     return pcap_to_parquet(pcap, out, fc["k_max"], fc["idle_timeout_s"], fc["active_timeout_s"],
                            fc["tcp_termination"], post_close_grace_s=fc.get("post_close_grace_s", 0),
                            dedup_window_us=fc.get("dedup_window_us", 0),
-                           dedup_rst_window_us=fc.get("dedup_rst_window_us"))
+                           dedup_rst_window_us=fc.get("dedup_rst_window_us"), keep_mac=fc.get("keep_mac", False))
 
 
 def parse_captures(cfg, force=False):
@@ -54,11 +55,15 @@ def parse_captures(cfg, force=False):
     flow_dir = os.path.join(base, "flows")
     os.makedirs(flow_dir, exist_ok=True)
 
-    pcaps = sorted(glob.glob(os.path.join(p["pcap_dir"], "*.pcap*")))
+    if p.get("pcap_recursive"):   # <pcap_dir>/<capture>/<file>.pcap (CIC-IoT-2023: one folder per class)
+        pcaps = sorted(glob.glob(os.path.join(p["pcap_dir"], "*", "*.pcap*")))
+        name = lambda pc: f"{os.path.basename(os.path.dirname(pc))}__{os.path.basename(pc).split('.pcap')[0]}"
+    else:
+        pcaps = sorted(glob.glob(os.path.join(p["pcap_dir"], "*.pcap*")))
+        name = lambda pc: os.path.basename(pc).split(".pcap")[0]
     if not pcaps:
         raise FileNotFoundError(f"no pcaps in {p['pcap_dir']}")
-    jobs = [(pc, os.path.join(flow_dir, os.path.basename(pc).split(".pcap")[0] + ".parquet"), fc)
-            for pc in pcaps]
+    jobs = [(pc, os.path.join(flow_dir, name(pc) + ".parquet"), fc) for pc in pcaps]
     todo = [j for j in jobs if force or not os.path.exists(j[1])]
     reports_path = os.path.join(base, "parse_reports.json")
     reports = json.load(open(reports_path)) if os.path.exists(reports_path) and not force else []
@@ -79,6 +84,9 @@ def prepare(cfg, force=False):
     p, fc = cfg["paths"], cfg["flows"]
     base = data_dir(cfg)
     jobs, reports = parse_captures(cfg, force)
+    if cfg.get("dataset") == "ciciot2023":     # folder labels + device matching, no label CSVs
+        prepare_ciciot(cfg)
+        return
     flows = pd.concat([pd.read_parquet(out) for _, out, _ in jobs], ignore_index=True)
     labels = load_label_csvs(p["labels"])
     lc = cfg["labels"]
