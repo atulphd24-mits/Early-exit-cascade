@@ -125,3 +125,5 @@ def test_dedup_rst_uses_its_own_window(tmp_path):
     assert rep["duplicate_rst_kept"] == 1 and dd["n_pkts"].sum() == 2
     _, rep_all = _flows(path, tmp_path, dedup_window_us=100)
     assert rep_all["duplicate_frames_dropped"] == 2
+    dd0, rep0 = _flows(path, tmp_path, dedup_window_us=100, dedup_rst_window_us=0)
+    assert rep0["duplicate_frames_dropped"] == 0 and dd0["n_pkts"].sum() == 3

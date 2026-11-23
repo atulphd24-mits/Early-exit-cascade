@@ -29,7 +29,7 @@ this archive comes from that table unless the folder name starts with superseded
 | Paired block-bootstrap CIs (M8) | m8_summary/paired_block_bootstrap.csv | scripts/block_bootstrap.py |
 | CRC diagnostics (drift, per day, calibration dedup) | m8_summary/crc_diag_* | scripts/crc_diagnostics.py |
 | NetFlow stress test, ACI variants (main: corrected + skip, no bound; bound = ablation) | netflow_summary/stress.csv, periods.csv; nf_*/ per seed | scripts/aggregate_netflow.py |
-| Duplicate-frame audit, per-family packet loss | dedup_audit/ | scripts/dedup_audit.py, scripts/dedup_family_loss.py |
+| Duplicate-frame rule: per-family packet loss, per capture, RST sensitivity (Stage 2, seed 42) | dedup_audit/family_loss.csv, per_capture.csv, rst_sensitivity.csv | scripts/dedup_family_loss.py, scripts/rst_sensitivity.py |
 | Figures | figures/obj1, figures/obj2 | scripts/make_figures.py --objective all |
 
 ## Paper 3: response time / early exit

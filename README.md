@@ -34,6 +34,36 @@ These were open before Milestone 2 and are now settled (see `configs/base.yaml`,
 - A multi-class type head for correlation: yes (`src/models/type_head.py`, used by Milestone 6)
 - The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
 
+## CIC-IDS2017 duplicate-frame removal
+
+The PCAPs contain capture-side duplicates: on benign LAN -> LAN traffic most packets appear twice, the copy
+byte-identical and a few microseconds later (a mirror port), so packet 2 of a flow is often a copy of packet 1.
+Since 2026-11-23 every CIC-IDS2017 result uses the deduplicated flow table (`configs/cic2017_main.yaml`,
+`src/data/pcap_flows.py`, table `data/processed/cic2017_g5_dd100r10`):
+
+- a frame is dropped when it is byte-identical (the whole frame: MAC and IP headers incl. IP ID, TCP seq / ack,
+  IP and TCP checksums, payload) to a frame seen at most 100 us earlier (`flows.dedup_window_us: 100`);
+- a TCP RST frame is dropped only when the identical frame is at most 10 us earlier
+  (`flows.dedup_rst_window_us: 10`): two genuine RSTs answering two segments can be byte-identical (IP ID 0,
+  same ack), and the wider window removed such pairs from the attacker's DoS traffic.
+
+Packets per family, whole flow table (`results/dedup_audit/family_loss.csv`, `scripts/dedup_family_loss.py`):
+
+| Family | Captured | Deduplicated | Removed |
+|---|---|---|---|
+| Benign | 47,598,670 | 45,725,518 | 3.94% |
+| DoS_Slowhttptest | 51,676 | 51,313 | 0.70% |
+| DoS_Slowloris | 49,932 | 49,748 | 0.37% |
+| DoS_GoldenEye | 118,268 | 118,099 | 0.14% |
+| DoS_Hulk | 2,247,551 | 2,247,496 | 0.002% |
+| Every other attack family | | | 0 |
+
+In the four DoS families every affected flow loses exactly one packet, the second of two identical flow-ending
+RSTs about 3 us apart (Slowhttptest: 363 of 5,350 flows); no flow is lost or split. Per capture, frames
+dropped and RSTs dropped / kept: `results/dedup_audit/per_capture.csv`. Results on the captured table and on
+the first deduplicated table (RSTs within 100 us) are kept in `results/superseded_captured/` and
+`results/superseded_dd100/` for comparison only.
+
 ## Results layout: two papers
 
 The results feed two papers: **obj1** = Paper 2 (detection accuracy, false alarms, conformal

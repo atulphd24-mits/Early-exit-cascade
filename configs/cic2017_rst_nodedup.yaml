@@ -1,0 +1,6 @@
+# Sensitivity check for the duplicate rule: as cic2017_main, but TCP RSTs are never deduplicated (all other
+# frames still within 100 us). Compared with the default (RSTs within 10 us) by scripts/rst_sensitivity.py.
+extends: cic2017_main.yaml
+
+flows:
+  dedup_rst_window_us: 0

@@ -319,7 +319,8 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
     """Stream one capture into a Parquet file of flows; returns a small summary dict.
     dedup_window_us > 0 drops a frame byte-identical (whole frame, checksums included) to one seen within
     that window: CIC-IDS2017 holds mirror-port copies a few microseconds apart on internal traffic, which
-    real retransmissions are not. TCP RST frames use dedup_rst_window_us instead (None = same window): two
+    real retransmissions are not. TCP RST frames use dedup_rst_window_us instead (None = same window, 0 = RSTs
+    never dropped): two
     genuine RSTs answering two segments can be byte-identical, so a tighter window keeps them."""
     rst_window = dedup_window_us if dedup_rst_window_us is None else dedup_rst_window_us
     asm = FlowAssembler(k_max, idle_timeout_s, active_timeout_s, tcp_termination,
@@ -351,7 +352,7 @@ def pcap_to_parquet(pcap_path, out_path, k_max=20, idle_timeout_s=120, active_ti
                 seen[h] = ts_us
                 if prev is not None and ts_us - prev <= dedup_window_us:
                     rst = _is_rst(buf, linktype)
-                    if not rst or ts_us - prev <= rst_window:
+                    if not rst or (rst_window > 0 and ts_us - prev <= rst_window):
                         n_dup += 1
                         n_dup_rst += rst
                         continue
