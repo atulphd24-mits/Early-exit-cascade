@@ -140,3 +140,23 @@ def test_rtt_normalised_timing_is_invariant_to_network_distance():
     near, _ = prefix_features({**a, "t": t}, np.full(n, K), np.full(n, 6), 8, None, "host_agnostic_rttnorm")
     far, _ = prefix_features({**a, "t": t * 300}, np.full(n, K), np.full(n, 6), 8, None, "host_agnostic_rttnorm")
     np.testing.assert_allclose(near.to_numpy(), far.to_numpy(), rtol=1e-5, equal_nan=True)
+
+
+def test_cutoff_features_keep_short_flows_at_their_last_packet():
+    import pandas as pd
+    from src.eval.external_baselines import cutoff_features
+    rng = np.random.default_rng(0)
+    n, k_max = 30, 6
+    n_pkts = rng.integers(1, k_max + 1, n)
+    arrays = {f: rng.integers(0, 50, (n, k_max)).astype(np.float64) for f in ("size", "pay", "flags", "hdr", "win")}
+    arrays["dir"] = rng.integers(0, 2, (n, k_max)).astype(np.float64)
+    arrays["t"] = np.cumsum(rng.integers(1, 1000, (n, k_max)), axis=1).astype(np.float64) - 1
+    arrays["t"][:, 0] = 0
+    d = {"y": np.zeros(n), "arrays": arrays, "n_pkts": n_pkts, "proto": np.full(n, 6)}
+    X = cutoff_features(d, 4, "host_agnostic")
+    assert len(X) == n and np.array_equal(X["k"].to_numpy(), np.minimum(n_pkts, 4))
+    i = int(np.flatnonzero(n_pkts == 2)[0])
+    ref, idx = prefix_features({f: v[[i]] for f, v in arrays.items()}, n_pkts[[i]], np.array([6]), 2, None,
+                               "host_agnostic")
+    pd.testing.assert_series_equal(X.iloc[i][ref.columns].reset_index(drop=True),
+                                   ref.iloc[0].reset_index(drop=True), check_names=False)

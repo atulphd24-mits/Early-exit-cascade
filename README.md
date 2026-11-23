@@ -66,6 +66,33 @@ dropped and RSTs dropped / kept: `results/dedup_audit/per_capture.csv`. Results 
 the first deduplicated table (RSTs within 100 us) are kept in `results/superseded_captured/` and
 `results/superseded_dd100/` for comparison only.
 
+## External baselines (Paper 4)
+
+Two published methods, re-run on our deduplicated, time-ordered CIC-IDS2017 splits and scored with the cascade's
+own metrics (`src/eval/external_baselines.py`, stage `external`; summary `scripts/aggregate_external.py` ->
+`results/external_baselines/summary.csv`). Both are MIT-licensed; licences and pinned commits are in
+`src/baselines/vendor/`.
+
+- **Guida et al., "Shortcut Learning in Early Intrusion Detection" (IEEE TPS 2026)**,
+  github.com/micheleguidaa/early-nids-artifact @ 9ee7804. Their random forest (100 trees, unlimited depth,
+  `class_weight="balanced"`, multi-class) on the first k = 1..5 packets; shorter flows keep all their packets.
+  Code changes: the RF settings are re-implemented (no file vendored); our host-agnostic prefix features replace
+  their CICFlowMeter-style aggregates; our time-ordered splits replace their stratified random split; training uses
+  our per-k Stage 1 rows (400k cap, every family >= 5,000); NaN is kept rather than dropping non-finite rows; no
+  minimum class size. Added for comparability: a class-conditional conformal threshold on 1 - P(benign) at the
+  cascade's alpha (alpha-matched FAR), and the cascade's decision-time rule (packet k, or flow end + grace / idle
+  for shorter flows).
+- **TRIAGE**, github.com/Haj4li/triage-ids @ 05e85c3, `triage_ids.py` vendored verbatim
+  (`src/baselines/vendor/triage_ids.py`, no edits). Defaults kept (delta = 0.01, gamma = 0.1, conformal alpha =
+  0.05, 2% analyst budget, LightGBM Stage 2). Adapter changes only: our host-agnostic full-flow Stage 2 features
+  replace the CICFlowMeter CSV columns; train / calibration / test are our time-ordered splits (calibration split
+  in random halves for its two calibration sets, as in their code) instead of their stratified i.i.d. split, with
+  no 400k row cap. Reported with the analyst tier (error-free analyst, 2% of test flows) and without it, at delta = 0.01 (their
+  default; on CIC-IDS2017 it escalates no flow, as their article also reports) and delta = 5e-4 (their article's
+  second CIC-IDS2017 point). TRIAGE
+  bounds the miss rate, not the false-alarm rate, so its realised FAR is reported as is; decisions are at flow end
+  (+ grace / idle), analyst time excluded.
+
 ## Results layout: Paper 4, two objectives
 
 The codebase feeds one paper, **Paper 4**, which covers two objectives. The obj1 / obj2 tags organise

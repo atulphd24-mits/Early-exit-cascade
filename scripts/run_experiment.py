@@ -33,6 +33,7 @@ from src.eval.m6_eval import run_m6  # noqa: E402
 from src.eval.m7_eval import run_m7  # noqa: E402
 from src.eval.timing_eval import run_timing  # noqa: E402
 from src.eval.netflow_eval import run_netflow  # noqa: E402
+from src.eval.external_baselines import run_external  # noqa: E402
 from src.cascade.replay import run_replay  # noqa: E402
 from src.eval.objectives import write_results  # noqa: E402
 
@@ -117,7 +118,7 @@ def prepare(cfg, force=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
-    ap.add_argument("--stage", required=True, choices=["parse", "prepare", "stage1", "stage2", "ties", "offline", "loao", "m5", "replay", "m6", "m7", "timing", "netflow"])
+    ap.add_argument("--stage", required=True, choices=["parse", "prepare", "stage1", "stage2", "ties", "offline", "loao", "m5", "replay", "m6", "m7", "timing", "netflow", "external"])
     ap.add_argument("--force", action="store_true", help="redo cached work (parsing, trained models)")
     ap.add_argument("--seed", type=int, help="override the seed; results go to results/<name>/seed<N>/")
     ap.add_argument("--family", action="append", help="loao: only these held-out families")
@@ -154,6 +155,8 @@ def main():
         run_m7(cfg)
     elif args.stage == "timing":
         run_timing(cfg)
+    elif args.stage == "external":
+        run_external(cfg)
     elif args.stage == "netflow":
         run_netflow(cfg)
     elif args.stage == "replay":

@@ -30,6 +30,7 @@ this archive comes from that table unless the folder name starts with superseded
 | CRC diagnostics (drift, per day, calibration dedup) | m8_summary/crc_diag_* | scripts/crc_diagnostics.py |
 | NetFlow stress test, ACI variants (main: corrected + skip, no bound; bound = ablation) | netflow_summary/stress.csv, periods.csv; nf_*/ per seed | scripts/aggregate_netflow.py |
 | Duplicate-frame rule: per-family packet loss, per capture, RST sensitivity (Stage 2, seed 42) | dedup_audit/family_loss.csv, per_capture.csv, rst_sensitivity.csv | scripts/dedup_family_loss.py, scripts/rst_sensitivity.py |
+| External baselines (Guida et al. RF on first k packets, TRIAGE) next to the cascade, both objectives | external_baselines/summary.csv; cic2017_main/seed*/external | scripts/run_experiment.py --stage external, scripts/aggregate_external.py |
 | Figures | figures/obj1, figures/obj2 | scripts/make_figures.py --objective all |
 
 ## Paper 4, objective 2 (obj2): response time / early exit
