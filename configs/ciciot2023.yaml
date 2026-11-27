@@ -11,7 +11,7 @@ paths:
 
 flows:
   keep_mac: true            # Ethernet addresses identify the sending device on the testbed LAN, spoofed IPs or not
-  n_workers: 8
+  n_workers: 2              # flood files hold millions of open flows: up to ~17 GB per worker (OOM at 10 and 4 workers)
 
 features:
   set: host_agnostic_notiming_k2
@@ -21,8 +21,14 @@ labels:
     drop: true              # rule (b) exclusions (attacker -> gateway / multicast / non-victim) are flagged here
 
 ciciot:
-  attack_cap_per_class: 100000   # DDoS / DoS / Mirai attack flows kept per class (Guida et al.'s flood cap)
+  attack_cap_per_class: 100000   # DDoS / DoS / Mirai attack flows kept per class on TRAIN (Guida et al.'s flood cap)
   cap_seed: 0                    # fixed: the table is built once, not per training seed
+  test_calib_attack_cap: 100000  # calibration / test: at most this many attack flows per DDoS / DoS / Mirai class and
+                                 # split, uniform across time (natural ratio needs ~34M flows, OOM at 40 GB);
+                                 # per-class keep fraction: *_attack_keep_frac in ciciot_labels.csv
+  files_per_capped_class: 2      # DDoS / DoS / Mirai: first 2 intact files in recording order (~4 GB)
+  exclude_classes: [MITM-ArpSpoofing]   # ARP, no IP flows
+  integrity_file: data/processed/ciciot2023_g5/pcap_integrity.json   # scripts/pcap_integrity.py
 
 fragments:
   drop: false               # payload-less SYN-less flows are the ACK / RST-FIN / PSH-ACK floods here; counted only

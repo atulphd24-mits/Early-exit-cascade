@@ -122,9 +122,25 @@ the files of a folder are contiguous in time and each folder was recorded on its
 - **Labels, rule (a), leakage check only**: every flow takes its folder's label (the dataset's and Guida et al.'s
   rule). `scripts/ciciot_leakage.py` asks whether the capture or file of a flow is predictable without any attack
   (background flows labelled by folder; flows labelled by tcpdump file) and what a rule (a) model alerts on.
-- **Attack-flow cap**: as in Guida et al. (100,000 flows per DDoS / DoS / Mirai class), at most 100,000 rule (b)
-  attack flows per such class, drawn uniformly with a fixed seed (`ciciot.attack_cap_per_class`, `cap_seed: 0`);
-  benign flows are never subsampled.
+- **Files** (`src/data/ciciot.select_pcaps`; manifest `results/ciciot2023/sanity/ciciot_manifest.csv`): every
+  Benign_Final file; every file of the web, recon, spoofing, brute-force and single-file DDoS / DoS classes; for
+  each multi-file DDoS / DoS / Mirai class only the first two files in recording order (first-packet time), a
+  badly truncated file (`scripts/pcap_integrity.py`) being replaced by the next intact one. **Capped classes
+  therefore cover only the first ~4 GB of their recording**, as in Guida et al.'s early-stop parsing.
+  MITM-ArpSpoofing is excluded (ARP, no IP flows): 32 attack classes + benign.
+- **Attack-flow cap**: as in Guida et al. (100,000 flows per DDoS / DoS / Mirai class), applied to the TRAIN split
+  only (val: the same share of its size): at most 100,000 rule (b) attack flows per such class, drawn uniformly
+  with a fixed seed (`ciciot.attack_cap_per_class`, `cap_seed: 0`). Calibration and test cannot keep the natural
+  ratio (about 34M attack flows; out of memory at 40 GB), so each is capped at 100,000 attack flows per DDoS / DoS
+  / Mirai class, drawn uniformly, hence uniformly across the split's time span (`ciciot.test_calib_attack_cap`).
+  Classes below the cap keep every flow; the share kept per class and split is `<split>_attack_keep_frac` in
+  `ciciot_labels.csv` (e.g. DDoS-RSTFINFlood test 1.0%), so counts and precision can be reweighted to the natural
+  ratio. Benign flows are never subsampled.
+  Classes with < 100 attack flows in test are flagged low-sample (`low_sample_test` in `ciciot_labels.csv`).
+- **Label checks** (`ciciot_labels.csv`): per class the share of flows matching attacker <-> victim
+  (`attack_share_rule_b`), the share of flows involving an attacker MAC (in Benign_Final expected ~0), and two
+  signs of gateway MAC rewriting: LAN addresses (192.168.137.x other than the gateway) behind the gateway MAC,
+  and attacker LAN addresses appearing behind a non-attacker MAC.
 - **Split**: time-ordered within each capture (class folder): its flows, by start time, are cut into
   train (60%) -> val (10%) -> calibration (10%) -> test (20%) with a 60 s embargo between blocks
   (`splits.protocol: within_capture_blocks`). Every class appears in every split; the test split is the end of

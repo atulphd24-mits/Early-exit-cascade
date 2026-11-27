@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import data_dir, load_config, set_seed  # noqa: E402
 from src.data.ambiguous import ambiguous_mask, ambiguous_report  # noqa: E402
-from src.data.ciciot import prepare_ciciot  # noqa: E402
+from src.data.ciciot import parquet_name, prepare_ciciot, select_pcaps  # noqa: E402
 from src.data.fragments import fragment_mask, fragment_report  # noqa: E402
 from src.data.labels import binarize, join_labels, load_label_csvs  # noqa: E402
 from src.data.pcap_flows import pcap_to_parquet  # noqa: E402
@@ -55,7 +55,11 @@ def parse_captures(cfg, force=False):
     flow_dir = os.path.join(base, "flows")
     os.makedirs(flow_dir, exist_ok=True)
 
-    if p.get("pcap_recursive"):   # <pcap_dir>/<capture>/<file>.pcap (CIC-IoT-2023: one folder per class)
+    if cfg.get("dataset") == "ciciot2023":   # one folder per class; files chosen by src/data/ciciot.select_pcaps
+        man = select_pcaps(cfg)
+        pcaps = man.loc[man["selected"], "path"].tolist()
+        name = lambda pc: parquet_name(pc)[:-len(".parquet")]
+    elif p.get("pcap_recursive"):   # <pcap_dir>/<capture>/<file>.pcap
         pcaps = sorted(glob.glob(os.path.join(p["pcap_dir"], "*", "*.pcap*")))
         name = lambda pc: f"{os.path.basename(os.path.dirname(pc))}__{os.path.basename(pc).split('.pcap')[0]}"
     else:
@@ -64,7 +68,8 @@ def parse_captures(cfg, force=False):
     if not pcaps:
         raise FileNotFoundError(f"no pcaps in {p['pcap_dir']}")
     jobs = [(pc, os.path.join(flow_dir, name(pc) + ".parquet"), fc) for pc in pcaps]
-    todo = [j for j in jobs if force or not os.path.exists(j[1])]
+    # re-parse when the capture is newer than its cached flows (e.g. a file that was still downloading)
+    todo = [j for j in jobs if force or not os.path.exists(j[1]) or os.path.getmtime(j[0]) > os.path.getmtime(j[1])]
     reports_path = os.path.join(base, "parse_reports.json")
     reports = json.load(open(reports_path)) if os.path.exists(reports_path) and not force else []
     if todo:
