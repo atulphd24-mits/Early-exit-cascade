@@ -39,3 +39,14 @@ splits:
   protocol: within_capture_blocks
   fractions: {train: 0.6, val: 0.1, calib: 0.1, test: 0.2}
   embargo_s: 60
+
+# Training / evaluation (main model + Guida et al. RF with identical features, 5 seeds: 42, 1, 2, 3, 4).
+# Headline calibration = static CRC on the pooled calibration blocks of all captures (m5 method "crc"; the 33
+# captures are separate recordings, chaining them creates artificial drift at capture boundaries). Rolling CRC
+# chained in recording order is secondary. Report: scripts/ciciot_report.py.
+m7:
+  test_days: 2.162             # 51.9 h: sum over captures of the test block's span (first start -> last end)
+external:
+  which: [guida_rf]
+  guida_k: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # fixed k = 2, 3, 5; k chosen on validation (both rules); oracle k
+  rtt_matched_k: []

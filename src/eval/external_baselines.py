@@ -111,7 +111,9 @@ def guida_rf(split, cfg, log=print):
                                     max_depth=None)   # Guida et al. train_rf()
         rf.fit(Xtr, d["train"]["family"][np.sort(tr_rows)])
         fit_s = time.time() - t0
-        b = list(rf.classes_).index(BENIGN)
+        benign = np.unique(d["train"]["family"][d["train"]["y"] == 0])   # "Benign" (CIC-IDS2017), "BENIGN" (CIC-IoT)
+        assert len(benign) == 1, benign
+        b = list(rf.classes_).index(benign[0])
         score = {s: 1.0 - rf.predict_proba(cutoff_features(d[s], k, fset))[:, b] for s in ("val", "calib", "test")}
         np.savez_compressed(os.path.join(out, f"guida_scores_k{k}.npz"), calib=score["calib"], test=score["test"])
         log(f"[ext] guida_rf k={k}: {len(tr_rows):,} training flows, {Xtr.shape[1]} features, fit {fit_s:.0f} s")
