@@ -79,7 +79,8 @@ def ms(df, keys, col):
 
 
 def main(exp="cic2017_main"):
-    out = os.path.join("results", "m5_summary")
+    # cic2017_main keeps results/m5_summary/; any other experiment gets results/m5_summary_<exp>/
+    out = os.path.join("results", "m5_summary" if exp == "cic2017_main" else f"m5_summary_{exp}")
     grid, ep, fam = load(exp)
     overall = grid[grid["day"] == "all"]
     tab = ms(overall, ["method", "alpha"], "far_over_alpha").join(ms(overall, ["method", "alpha"], "detection").drop(columns="n_seeds")) \

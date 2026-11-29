@@ -28,7 +28,8 @@ def main(exp="cic2017_main"):
     agg.columns = [f"{m}_{s}" for m, s in agg.columns]
     agg["n_seeds"] = df.groupby(keys)["seed"].nunique()
     agg["timing_status"] = df.groupby(keys)["timing_status"].first() if "timing_status" in df else "provisional_shared"
-    out = os.path.join("results", "m7_summary")
+    # cic2017_main keeps results/m7_summary/; any other experiment gets results/m7_summary_<exp>/
+    out = os.path.join("results", "m7_summary" if exp == "cic2017_main" else f"m7_summary_{exp}")
     write_results(agg, os.path.join(out, "baselines.csv"), index=True)
     pd.set_option("display.width", 250)
     v = agg.reset_index()

@@ -16,6 +16,30 @@ CIC-IDS2017 flow table: data/processed/cic2017_g5_dd100r10 (a frame byte-identic
 dropped, a TCP RST only within 10 us; configs/cic2017_main.yaml). Every CIC-IDS2017 number quotable from
 this archive comes from that table unless the folder name starts with superseded_.
 
+**Main model (Paper 4) = cic2017_dedup_notiming_k2** (no timing features at k <= 2); its summaries are the
+*_cic2017_dedup_notiming_k2 folders. cic2017_main is the all-features model (ablation / reference); the folders
+without a suffix (m5_summary/, m7_summary/, timing_summary/, seed_summary/) and every M6 / M8 table belong to it.
+NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: corrected denominator + skip guard).
+
+## Main model: headline tables
+
+| Table / figure | Folder | Written by |
+|---|---|---|
+| Realised FAR vs alpha, detection, per day, worst day, per family, matched FAR (CIC-IDS2017) | m5_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m5.py cic2017_dedup_notiming_k2 |
+| Episode time-to-detect | m5_summary_cic2017_dedup_notiming_k2/episode_ttd.* | scripts/aggregate_m5.py cic2017_dedup_notiming_k2 |
+| Baselines vs cascade (M7) | m7_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m7.py cic2017_dedup_notiming_k2 |
+| External baselines (Guida et al. with the same features, TRIAGE), matched observed FAR | external_baselines/ | scripts/aggregate_external.py, scripts/matched_observed_far.py |
+| Latency / CPU per flow, replay timing, correlation cost (idle, pinned, 1 thread) | timing_summary_cic2017_dedup_notiming_k2/; cic2017_dedup_notiming_k2/seed*/timing | scripts/timing_portable.sh run cic2017_dedup_notiming_k2 |
+| Core scaling: sharded replay on 1 / 4 / 12 physical cores, throughput, latency, efficiency | core_scaling/ | scripts/core_scaling.py |
+| CIC-IoT-2023: per-class labels, manifest, split counts | ciciot2023/sanity/ | scripts/run_experiment.py --stage prepare (src/data/ciciot.py) |
+| CIC-IoT-2023: leakage check (rule a vs rule b) | ciciot2023/leakage/ | scripts/ciciot_leakage.py |
+| CIC-IoT-2023: cascade vs Guida, overall / per class, FAR on Benign_Final vs background, bootstrap CIs, matched observed FAR + crossover, capture-boundary FAR | ciciot2023/report/ | scripts/ciciot_report.py (decide <seed>, aggregate) |
+
+Only for the all-features model (cic2017_main), not re-run for the main model: M6 alert reduction / incidents,
+paired block-bootstrap CIs (M8), online / ACI FAR on CIC-IDS2017 (M8), LOAO, offline cascade seed summary.
+
+## All-features model (cic2017_main) and supporting analyses
+
 ## Paper 4, objective 1 (obj1): accuracy / false-alarm control
 
 | Table / figure | Folder | Written by |

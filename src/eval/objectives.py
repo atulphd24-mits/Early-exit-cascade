@@ -208,6 +208,8 @@ FIGURES = {
     "m8_heuristic_far_by_day": "obj1",
     "m8_online_far_by_day": "obj1",
     "m6_false_incidents": "obj1",
+    "ciciot_matched_far": "obj1",           # CIC-IoT-2023: detection at matched observed FAR vs Guida et al.
+    "core_scaling": "obj2",                 # throughput / latency vs worker processes
 }
 
 
