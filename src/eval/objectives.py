@@ -53,6 +53,7 @@ _WHOLE_FILE = [
     ("*/sanity/*", "shared"),
     ("per_family_by_k*.csv", "obj2"),        # columns are k: detection by packet k
     ("lambda_trace*.csv", "obj1"),
+    ("*/core_scaling/*", "obj2"),             # sharded replay: throughput / latency vs worker processes
     ("far_curve*.csv", "obj1"),               # detection vs observed false alerts/day (matched-FAR comparison)
     ("*/m5_summary/matched_far*", "obj1"),
     ("*/ties/*", "obj1"),                     # FAR vs alpha per tie mode

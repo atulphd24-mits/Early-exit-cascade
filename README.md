@@ -146,6 +146,48 @@ the files of a folder are contiguous in time and each folder was recorded on its
   (`splits.protocol: within_capture_blocks`). Every class appears in every split; the test split is the end of
   every capture. Counts per class and split: `results/ciciot2023/sanity/ciciot_split_counts.csv`. A folder may
   hold several recording sessions (DDoS-HTTP_Flood: 2022-09-14 and 2022-11-07), which are kept in time order.
+- **Leakage check, before any training** (`scripts/ciciot_leakage.py`, `results/ciciot2023/leakage/`): under
+  rule (a) the capture is learnable without any attack (background flows labelled by folder: balanced accuracy
+  0.16-0.19 vs chance 0.03; per-folder background vs Benign_Final, median AUC 0.86-0.89), and a rule (a) model at
+  1% FAR on Benign_Final alerts on ~40% of the rule (b) background of attack folders. Hence rule (b) everywhere.
+
+### CIC-IoT-2023 training and evaluation
+
+Main model (`host_agnostic_notiming_k2`) and the Guida et al. RF with identical features, 5 seeds (42, 1, 2, 3, 4),
+rule (b) labels, the within-capture split (`scripts/run_ciciot_train.sh`: Stage 1, Stage 2, `--stage external`
+with Guida k = 1..10; `scripts/ciciot_report.py decide <seed>` then `aggregate`; tables in
+`results/ciciot2023/report/`).
+
+- **Headline calibration**: static CRC on the POOLED calibration blocks of all 33 captures. The captures are
+  separate recordings, so chaining them in one stream would create artificial drift at capture boundaries.
+  Guida's alpha-matched threshold uses the same pooled calibration flows (like-for-like). Secondary: rolling CRC
+  chained over the captures in recording order, reported with the weighted-CRC fallback count and the FAR in the
+  first 10 min after each capture boundary (`boundary.csv`, `weighted_fallback.csv`).
+- **The guarantee is marginal over traffic exchangeable with the calibration flows.** On CIC-IoT the calibration
+  block (10% just before each capture's test block) and the test block (the last 20%) are not exchangeable, and
+  the realised FAR exceeds alpha on attack-folder background while staying below it on Benign_Final (static
+  pooled CRC, FAR / alpha: 0.18 / 2.04 at alpha = 0.1%, 0.22 / 2.96 at 1%). Guida's conformal threshold on the
+  same calibration overshoots as well (1.2-2.8 overall), so this is a property of the data, not of the cascade.
+  FAR is therefore always reported on the two benign sources separately: Benign_Final and the background
+  (rule (b) benign) flows of attack folders.
+- **Variants**: cascade (static, rolling); Guida k = 2, 3, 5, k chosen on validation (max detection; smallest k
+  within 0.5 pt of the best), oracle k on test (upper bound only). alpha = 0.1% and 1%.
+- **Metrics**, overall and per class (< 100 test attack flows = low-sample): detection (attack flows), FAR and
+  FAR / alpha (all benign, Benign_Final, background), false alerts per 24 h of test traffic (the denominator is
+  the test block's span, first start -> last end, summed over captures: 51.9 h, `m7.test_days: 2.162`), median
+  packets to decision and the share decided by packet 2 / 3 (escalated flows count every packet up to flow end),
+  episode detection and median episode TTD (attack flows of one capture with gaps <= 600 s).
+- **Bootstrap CIs**: 95%, units = (capture, tcpdump file, 10-min block of the test split), resampled with
+  replacement within each capture, 2000 draws, paired across variants and seeds (each metric averaged over the 5
+  seeds inside a draw); episodes belong to the unit of their first flow; each unit carries an equal share of its
+  capture's test span. Captures whose test block is a single unit get degenerate per-class CIs (all low-sample).
+- **Matched observed-FAR curve** (`matched_far_curve.csv`, `crossover.csv`): for every alpha of the cascade's
+  grid (31 values, 1e-4 .. 0.1) Guida's threshold is set on the test benign scores so its observed FAR equals the
+  cascade's; the crossover is where the seed-mean detection difference changes sign.
+- Calibration and test hold at most 100,000 attack flows per DDoS / DoS / Mirai class, so flow-level detection is
+  pooled over a capped class mix; precision needs reweighting by `<split>_attack_keep_frac`.
+- ACI (corrected denominator + skip guard) is not run on CIC-IoT: `scripts/online_far.py` is CIC-IDS2017-only and
+  has neither option, and the NetFlow path takes NetFlow scores, so it would need new code.
 
 ## Results layout: Paper 4, two objectives
 
