@@ -47,7 +47,8 @@ def summarise(df, keys, metrics):
 
 
 def main(exp="cic2017_main"):
-    out = os.path.join("results", "timing_summary")
+    # cic2017_main keeps results/timing_summary/; any other experiment gets results/timing_summary_<exp>/
+    out = os.path.join("results", "timing_summary" if exp == "cic2017_main" else f"timing_summary_{exp}")
     os.makedirs(out, exist_ok=True)
     r = collect(exp, "replay_timing")
     if r is not None:

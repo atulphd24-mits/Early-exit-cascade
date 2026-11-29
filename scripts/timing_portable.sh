@@ -52,7 +52,7 @@ run)
       > results/logs/timing_${EEC_MACHINE}_s$s.log 2>&1 || echo "[timing] FAILED seed $s"
   done
   $PY scripts/aggregate_timing.py $exp | tee results/logs/aggregate_timing_${EEC_MACHINE}.log
-  echo "[timing] done $(date '+%F %T'); results/timing_summary/ (machine $EEC_MACHINE)"
+  echo "[timing] done $(date '+%F %T'); results/timing_summary/ or timing_summary_$exp/ (machine $EEC_MACHINE)"
   ;;
 *) echo "usage: $0 pack|run [exp]"; exit 1;;
 esac
