@@ -28,6 +28,8 @@ NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: correct
 | Realised FAR vs alpha, detection, per day, worst day, per family, matched FAR (CIC-IDS2017) | m5_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m5.py cic2017_dedup_notiming_k2 |
 | Episode time-to-detect | m5_summary_cic2017_dedup_notiming_k2/episode_ttd.* | scripts/aggregate_m5.py cic2017_dedup_notiming_k2 |
 | Baselines vs cascade (M7) | m7_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m7.py cic2017_dedup_notiming_k2 |
+| Paired block-bootstrap 95% CIs (episodes + 1-h benign blocks, 2000 draws), cascade vs union / full-flow / Stage 2 / heuristic / Guida / TRIAGE, alpha = 0.1% and 1% | m8_summary_cic2017_dedup_notiming_k2/ (paired_block_bootstrap: differences; block_bootstrap_values: each method) | scripts/block_bootstrap.py cic2017_dedup_notiming_k2 |
+| Alert correlation (M6): alert reduction, false incidents / day, incident purity, type accuracy | m6_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m6.py cic2017_dedup_notiming_k2 |
 | External baselines (Guida et al. with the same features, TRIAGE), matched observed FAR | external_baselines/ | scripts/aggregate_external.py, scripts/matched_observed_far.py |
 | Latency / CPU per flow, replay timing, correlation cost (idle, pinned, 1 thread) | timing_summary_cic2017_dedup_notiming_k2/; cic2017_dedup_notiming_k2/seed*/timing | scripts/timing_portable.sh run cic2017_dedup_notiming_k2 |
 | Core scaling: sharded replay on 1 / 4 / 12 physical cores, throughput, latency, efficiency | core_scaling/ | scripts/core_scaling.py |
@@ -35,8 +37,9 @@ NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: correct
 | CIC-IoT-2023: leakage check (rule a vs rule b) | ciciot2023/leakage/ | scripts/ciciot_leakage.py |
 | CIC-IoT-2023: cascade vs Guida, overall / per class, FAR on Benign_Final vs background, bootstrap CIs, matched observed FAR + crossover, capture-boundary FAR | ciciot2023/report/ | scripts/ciciot_report.py (decide <seed>, aggregate) |
 
-Only for the all-features model (cic2017_main), not re-run for the main model: M6 alert reduction / incidents,
-paired block-bootstrap CIs (M8), online / ACI FAR on CIC-IDS2017 (M8), LOAO, offline cascade seed summary.
+Only for the all-features model (cic2017_main), not re-run for the main model: online / ACI / PID FAR on
+CIC-IDS2017 (m8_summary/online_far*; scripts/online_far.py is hard-wired to cic2017_main), the other m8_summary/
+tables (frontier, heuristic stress test, CRC diagnostics, its own block bootstrap), LOAO, offline seed summary.
 
 ## All-features model (cic2017_main) and supporting analyses
 

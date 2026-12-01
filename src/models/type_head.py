@@ -52,6 +52,10 @@ class TypeHead:
         return self
 
     def predict(self, X, num_threads=0):
+        # training pools prefixes over k: when the feature set differs by k (no timing at k <= 2) the training
+        # columns are the union and the missing ones are NaN; give every prefix the same columns (no-op otherwise)
+        if isinstance(X, pd.DataFrame):
+            X = X.reindex(columns=self.booster.feature_name())
         p = self.booster.predict(X, num_iteration=self.booster.best_iteration, num_threads=num_threads)
         return np.array(self.classes, dtype=object)[np.asarray(p).argmax(1)]
 

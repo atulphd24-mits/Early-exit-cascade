@@ -37,6 +37,11 @@ These were open before Milestone 2 and are now settled (see `configs/base.yaml`,
 - The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
 - Main model (Paper 4): no timing features at k <= 2 (`configs/cic2017_dedup_notiming_k2.yaml`); NetFlow ACI main
   variant: corrected denominator + skip guard (bound = ablation); autoencoder: negative ablation only
+- Which model each CIC-IDS2017 result comes from: the main model's summaries are the `*_cic2017_dedup_notiming_k2`
+  folders (M5, M6, M7, paired block bootstrap `m8_summary_cic2017_dedup_notiming_k2/`, timing, external
+  baselines, core scaling). **The online / ACI / PID FAR results on CIC-IDS2017 (`m8_summary/online_far*`,
+  `scripts/online_far.py`) are for the all-features model `cic2017_main`** (the script is hard-wired to it and was
+  not re-run for the main model); so are the other `m8_summary/` tables, LOAO and the offline seed summary
 - Dismissals are final in the main results. Provisional dismissal (`scripts/episode_compare.py`: dismissed flows keep
   being scored up to k_max and by Stage 2, CRC recomputed at the same alpha) is an optional safety net: episode
   detection 0.87 -> 0.95, Stage 2 load 8% -> 85% of flows, recovered episodes detected at flow end. Early dismissal
