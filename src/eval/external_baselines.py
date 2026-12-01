@@ -167,8 +167,9 @@ def _guida_rtt_matched(rf, b, matched, k, cfg, fset):
     return rows
 
 
-def triage(split, cfg, log=print):
-    """Rows for TRIAGE with (2% budget) and without the analyst tier, at its own (miss-rate) operating point."""
+def triage(split, cfg, log=print, return_decisions=False):
+    """Rows for TRIAGE with (2% budget) and without the analyst tier, at its own (miss-rate) operating point.
+    return_decisions: also return {variant: (alert, decision time, packets)} per test flow (block bootstrap)."""
     from src.baselines.vendor import triage_ids as T
     seed, fc = cfg["seed"], cfg["flows"]
     fset = cfg["features"].get("set", "all")
@@ -194,7 +195,7 @@ def triage(split, cfg, log=print):
     ep = episode_ids(test, cfg["splits"]["episode_gap_s"])
     u1 = cas.stage1.predict_uncertainty(Z["test"])
     t_dec = end_time(test, grace, idle)
-    rows = []
+    rows, dec = [], {}
     # delta = 0.01 is their default; on CIC-IDS2017 it escalates nothing (their article reports the same), so
     # delta = 5e-4, the second CIC-IDS2017 operating point in their article, is run too
     for delta in (T.CONFIG["delta_stage1"], 5e-4):
@@ -203,12 +204,13 @@ def triage(split, cfg, log=print):
         for name, budget in (("analyst 2%", T.CONFIG["analyst_budget"]), ("no analyst", 0.0)):
             out = cas.run(Z["test"], yb["test"], ym["test"], analyst_budget=budget, u1=u1, lambda1=info["lambda"])
             alert = out["final_bin"].astype(bool)
+            dec[f"TRIAGE delta={delta:g}, {name}"] = (alert, t_dec, test["n_pkts"])
             rows.append(_row("triage", f"delta={delta:g}, {name}", np.nan, alert, test, t_dec, test["n_pkts"], ep,
                              cfg, fit_s=fit_s, n_train=len(Z["train"]), escalated=len(out["escalated"]) / len(alert),
                              deferred_to_analyst=len(out["deferred"]) / len(alert),
                              stage1_test_risk=float(np.mean((yb["test"] == 1) & (u1["pred"] == 0) & cleared)),
                              delta=delta, lambda1=info["lambda"], rcps_feasible=bool(info["feasible"])))
-    return rows
+    return (rows, dec) if return_decisions else rows
 
 
 def _row(name, variant, alpha, alert, test, t_dec, packets, ep, cfg, **extra):

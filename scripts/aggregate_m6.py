@@ -26,7 +26,8 @@ LABEL = {"crc_weighted": "CRC weighted", "union": "union bound", "src_dst_type":
 
 
 def main(exp="cic2017_main"):
-    out = os.path.join("results", "m6_summary")
+    # cic2017_main keeps results/m6_summary/; any other experiment gets results/m6_summary_<exp>/
+    out = os.path.join("results", "m6_summary" if exp == "cic2017_main" else f"m6_summary_{exp}")
     os.makedirs(out, exist_ok=True)
     grids, types = [], []
     for d in sorted(glob.glob(os.path.join("results", exp, "seed*", "m6"))):
