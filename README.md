@@ -37,6 +37,9 @@ These were open before Milestone 2 and are now settled (see `configs/base.yaml`,
 - The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
 - Main model (Paper 4): no timing features at k <= 2 (`configs/cic2017_dedup_notiming_k2.yaml`); NetFlow ACI main
   variant: corrected denominator + skip guard (bound = ablation); autoencoder: negative ablation only
+- CIC-IDS2017 headline calibration: **rolling CRC** (`crc_rolling`) in every CIC-IDS2017 table and figure;
+  recency-weighted CRC (`crc_weighted`) is a secondary row. The paired block bootstrap uses rolling CRC as its
+  reference (`scripts/block_bootstrap.py`); M6 figures plot rolling first. (CIC-IoT-2023: static pooled CRC, see below.)
 - Which model each CIC-IDS2017 result comes from: the main model's summaries are the `*_cic2017_dedup_notiming_k2`
   folders (M5, M6, M7, paired block bootstrap `m8_summary_cic2017_dedup_notiming_k2/`, timing, external
   baselines, core scaling). **The online / ACI / PID FAR results on CIC-IDS2017 (`m8_summary/online_far*`,

@@ -4,7 +4,8 @@ Paired block-bootstrap 95% CIs (replaces the Wilcoxon tests).
   python scripts/block_bootstrap.py [experiment]     (default cic2017_main; main model: cic2017_dedup_notiming_k2)
 
 Methods, at alpha = 0.1% and 1% where they have an alpha:
-  cascade crc_weighted (reference; the CIC-IDS2017 headline), cascade union bound, full-flow LightGBM and Stage 2
+  cascade crc_rolling (reference; the CIC-IDS2017 headline calibration), cascade crc_weighted (secondary), cascade
+  union bound, full-flow LightGBM and Stage 2
   alone (alpha-matched), heuristic cascade 0.99/0.01 (no alpha);
   Guida et al. RF (if results/<exp>/seed*/external holds its scores): k = 3, k chosen on validation (max detection;
   smallest k within 0.5 pt), oracle k on test (upper bound), at the alpha-matched threshold on the calibration flows
@@ -37,7 +38,7 @@ from src.models.stage2_hybrid import stage2_features  # noqa: E402
 
 ALPHAS = (0.001, 0.01)
 SEEDS = (42, 1, 2, 3, 4)
-REF = "cascade crc_weighted"
+REF = "cascade crc_rolling"          # CIC-IDS2017 headline calibration; crc_weighted is a secondary row
 N_BOOT, N_DAYS = 2000, 5
 TRIAGE_EXP = "cic2017_main"
 GUIDA_RULES = {"k chosen on validation: max detection": "Guida, k on validation (max detection)",
@@ -65,7 +66,7 @@ def decisions(exp, seed, log=print):
     out = {}
     for a in ALPHAS:
         lam_by, _ = lambdas(ctx, a)
-        for name, method in ((REF, "crc_weighted"), ("cascade union", "union")):
+        for name, method in ((REF, "crc_rolling"), ("cascade crc_weighted", "crc_weighted"), ("cascade union", "union")):
             al, st, ek, t = decide(ctx, method, lam_by[method])
             out[(name, a)] = (al, t, np.where(st == 1, ek, n_pk))
         out[("full_flow_lgbm", a)] = full_flow(lc, cal["y"], lt, test, a, seed * 1000 + 701, grace, idle, n_pk)

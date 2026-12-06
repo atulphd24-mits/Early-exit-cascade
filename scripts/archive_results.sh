@@ -20,6 +20,8 @@ this archive comes from that table unless the folder name starts with superseded
 *_cic2017_dedup_notiming_k2 folders. cic2017_main is the all-features model (ablation / reference); the folders
 without a suffix (m5_summary/, m7_summary/, timing_summary/, seed_summary/) and every M6 / M8 table belong to it.
 NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: corrected denominator + skip guard).
+CIC-IDS2017 headline calibration = rolling CRC (crc_rolling) in every table / figure, weighted CRC a secondary row
+(block bootstrap reference: crc_rolling). CIC-IoT-2023 headline = static CRC on the pooled calibration blocks.
 
 ## Main model: headline tables
 
@@ -35,6 +37,7 @@ NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: correct
 | Core scaling: sharded replay on 1 / 4 / 12 physical cores, throughput, latency, efficiency | core_scaling/ | scripts/core_scaling.py |
 | CIC-IoT-2023: per-class labels, manifest, split counts | ciciot2023/sanity/ | scripts/run_experiment.py --stage prepare (src/data/ciciot.py) |
 | CIC-IoT-2023: leakage check (rule a vs rule b) | ciciot2023/leakage/ | scripts/ciciot_leakage.py |
+| CIC-IoT-2023: Stage 1 feature importance at k = 1 (gain, mean abs SHAP on 20k test flows; overall and the 5 largest classes; header-derived features flagged) | ciciot2023/importance/ | scripts/ciciot_importance.py |
 | CIC-IoT-2023: cascade vs Guida, overall / per class, FAR on Benign_Final vs background, bootstrap CIs, matched observed FAR + crossover, capture-boundary FAR | ciciot2023/report/ | scripts/ciciot_report.py (decide <seed>, aggregate) |
 
 Only for the all-features model (cic2017_main), not re-run for the main model: online / ACI / PID FAR on
