@@ -82,6 +82,8 @@ class Stage2:
     def components(self, X, num_threads=0):
         """(LightGBM logit, log AE error)."""
         p = self.lgbm.predict(X, num_iteration=self.lgbm.best_iteration, num_threads=num_threads)
+        if not hasattr(self, "ae"):    # loaded with score="lgbm": no AE component
+            return _logit(p), np.full(len(p), np.nan)
         return _logit(p), np.log(self.ae.score(X.to_numpy() if hasattr(X, "to_numpy") else X) + 1e-9)
 
     def fuse(self, s_l, s_a):
@@ -94,6 +96,8 @@ class Stage2:
         return self.weight * r_l + (1 - self.weight) * r_a
 
     def score(self, X, num_threads=0):
+        if getattr(self, "score_mode", "fused") == "lgbm":   # Paper 4 Stage 2: LightGBM probability only
+            return self.lgbm.predict(X, num_iteration=self.lgbm.best_iteration, num_threads=num_threads)
         return self.fuse(*self.components(X, num_threads))
 
     def save(self, out_dir):
@@ -105,10 +109,14 @@ class Stage2:
         pickle.dump(meta, open(os.path.join(out_dir, "fusion.pkl"), "wb"))
 
     @classmethod
-    def load(cls, out_dir):
+    def load(cls, out_dir, score="fused"):
+        """score: "fused" (LightGBM + AE stacking) or "lgbm" (LightGBM probability only; the AE is not loaded)."""
+        assert score in ("fused", "lgbm"), score
         obj = cls.__new__(cls)
+        obj.score_mode = score
         obj.lgbm = lgb.Booster(model_file=os.path.join(out_dir, "lgbm.txt"))
-        obj.ae = BenignAutoencoder.from_state(torch.load(os.path.join(out_dir, "ae.pt"), weights_only=False))
+        if score == "fused":
+            obj.ae = BenignAutoencoder.from_state(torch.load(os.path.join(out_dir, "ae.pt"), weights_only=False))
         for k, v in pickle.load(open(os.path.join(out_dir, "fusion.pkl"), "rb")).items():
             setattr(obj, k, v)
         return obj

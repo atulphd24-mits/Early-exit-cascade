@@ -7,6 +7,12 @@ Milestone 8, items 1c + 6: long-run and per-day realised FAR vs alpha for
 For every method the realised FAR uses the TRUE benign denominator; for the controllers the FAR
 they perceive with the total-flow denominator is reported too, with the per-day attack share.
 Writes results/m8_summary/online_far*.csv (obj1) and a per-day figure.
+
+  python scripts/online_far.py [experiment]     (default cic2017_main; other experiments write
+                                                  results/m8_summary_<experiment>/)
+Every experiment also gets the final NetFlow ACI variant: corrected denominator (total minus triaged attack
+alerts) + skip guard (no update when triaged-attack alerts exceed netflow.aci_skip_attack_share of the slice),
+gamma = online.gamma, updates every m5.refit_s, triage delays netflow.aci_delay_s (300 s, 3600 s).
 """
 import os
 import sys
@@ -48,9 +54,9 @@ def unlabelled_lambdas(ctx, lam_all_t, alpha, window, half_life_us):
     return roll, wtd
 
 
-def run(seed, log=print):
-    cfg = load_config("configs/cic2017_main.yaml")
-    cfg["seed"], cfg["name"] = seed, f"cic2017_main/seed{seed}"
+def run(seed, exp="cic2017_main", log=print):
+    cfg = load_config(f"configs/{exp}.yaml")
+    cfg["seed"], cfg["name"] = seed, f"{exp}/seed{seed}"
     oc = cfg.get("online", {})
     ctx = build_context(cfg, lambda *_: None)
     test = ctx["test"]
@@ -94,6 +100,14 @@ def run(seed, log=print):
                     name = f"{ctrl.upper()} (triaged alerts, {dh} h delay, {den} denominator)"
                     record(name, alpha, lam, {"controller": ctrl, "delay_h": dh, "denominator": den})
                     traces += [{"seed": seed, "method": name, "alpha": alpha, **t} for t in tr]
+        nc = cfg["netflow"]
+        for ds in nc["aci_delay_s"]:
+            lam, tr = online_lambda(lam_t, y, test["first"], t_dec, lam0, alpha, "aci", int(ds * 1e6), step,
+                                    "corrected", oc.get("gamma", 0.1),
+                                    skip_attack_share=nc["aci_skip_attack_share"])
+            name = f"ACI (triaged alerts, {ds} s delay, corrected denominator, skip guard)"
+            record(name, alpha, lam, {"controller": "aci", "delay_h": ds / 3600, "denominator": "corrected+skip"})
+            traces += [{"seed": seed, "method": name, "alpha": alpha, **t} for t in tr]
     log(f"[online] seed {seed} done")
     return pd.DataFrame(rows), pd.DataFrame(traces)
 
@@ -126,11 +140,11 @@ def figure(agg_day, out_dir):
     save(fig, out_dir, "m8_online_far_by_day")
 
 
-def main():
-    parts = [run(s) for s in (42, 1, 2, 3, 4)]
+def main(exp="cic2017_main"):
+    parts = [run(s, exp) for s in (42, 1, 2, 3, 4)]
     df = pd.concat([p[0] for p in parts], ignore_index=True)
     tr = pd.concat([p[1] for p in parts], ignore_index=True)
-    out = os.path.join("results", "m8_summary")
+    out = os.path.join("results", "m8_summary" if exp == "cic2017_main" else f"m8_summary_{exp}")
     write_results(df, os.path.join(out, "online_far_runs.csv"))
     write_results(tr, os.path.join(out, "online_far_lambda_trace.csv"))
     num = ["far", "far_over_alpha", "far_total_denominator", "far_denominator_ratio", "attack_share", "detection",
@@ -152,4 +166,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

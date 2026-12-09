@@ -82,7 +82,7 @@ def setup(max_flows=None):
         split["test"] = split["test"].iloc[:max_flows].reset_index(drop=True)
         src_port = src_port[:max_flows]
     s1 = Stage1.load(os.path.join(res, "stage1", "models", "per_k"))
-    s2 = Stage2.load(os.path.join(res, "stage2", "model"))
+    s2 = Stage2.load(os.path.join(res, "stage2", "model"), score=cfg["stage2"].get("score", "fused"))
     sc = build_scores(cfg, s1, s2, split)
     cal, test = sc["calib"], sc["test"]
     d_k, _ = allocate(cc["delta"], k_max, cc["allocation"], 0.0)

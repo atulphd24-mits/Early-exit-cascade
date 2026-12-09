@@ -2,7 +2,7 @@
 Per-episode comparison of the main cascade (no timing at k <= 2) with the Guida et al. random forest at k = 3, and
 provisional dismissal.
 
-  python scripts/episode_compare.py [experiment] [method]     (defaults: cic2017_dedup_notiming_k2 crc_rolling)
+  python scripts/episode_compare.py [experiment] [method]     (defaults: cic2017_dedup_notiming_k2 crc = static CRC, the Paper 4 headline)
 
 For every test attack episode (one family, gaps <= 600 s), per seed and alpha: is it detected by the cascade, by
 Guida k = 3 (same flows, alpha-matched conformal threshold; scores saved by the external stage) and by the cascade
@@ -105,7 +105,7 @@ def run_seed(exp, seed, method):
     return ep_rows, flow_rows, overall
 
 
-def main(exp="cic2017_dedup_notiming_k2", method="crc_rolling"):
+def main(exp="cic2017_dedup_notiming_k2", method="crc"):
     eps, flows, overall = [], [], []
     for seed in SEEDS:
         a, b, c = run_seed(exp, seed, method)

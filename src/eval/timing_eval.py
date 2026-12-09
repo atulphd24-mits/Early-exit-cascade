@@ -57,7 +57,7 @@ def run_timing(cfg, log=print):
         cpu_rows, corr_rows = [], []
         for alpha in tc["alphas"]:
             lam_by, _ = lambdas(ctx, alpha)
-            for method in ("union", "crc_rolling", "crc_weighted"):
+            for method in ("union", "crc", "crc_rolling", "crc_weighted"):
                 alert, stage, exit_k, t_dec = decide(ctx, method, lam_by[method])
                 cpu = cascade_cpu(cost, stage, exit_k)
                 cpu_rows.append({"baseline": "cascade", "variant": method, "alpha": alpha,

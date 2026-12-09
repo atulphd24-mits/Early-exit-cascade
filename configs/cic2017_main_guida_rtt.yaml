@@ -1,0 +1,9 @@
+# Shortcut figure (Paper 4, F3): Guida et al. RF at k = 3 WITH timing features at k <= 2 (the all-features model's
+# feature set) under the RTT-matched evaluation. Separate folder so the frozen cic2017_main external results stay as
+# they are; the k = 3 all-flows rows must reproduce cic2017_main's (same seed, same RF settings).
+extends: cic2017_main.yaml
+
+external:
+  which: [guida_rf]
+  guida_k: [3]
+  rtt_matched_k: [3]

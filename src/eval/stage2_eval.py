@@ -71,10 +71,13 @@ def latency(model, X, n=2000, seed=0):
         t0 = time.perf_counter_ns()
         p = model.lgbm.predict(x, num_iteration=model.lgbm.best_iteration, num_threads=1)
         t1 = time.perf_counter_ns()
-        e = model.ae.score(x)
-        t2 = time.perf_counter_ns()
-        model.fuse(np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7))), np.log(e + 1e-9))
-        t3 = time.perf_counter_ns()
+        if hasattr(model, "ae"):   # fused Stage 2; loaded with score="lgbm" there is no AE: ae = 0, total = lgbm
+            e = model.ae.score(x)
+            t2 = time.perf_counter_ns()
+            model.fuse(np.log(np.clip(p, 1e-7, 1 - 1e-7) / (1 - np.clip(p, 1e-7, 1 - 1e-7))), np.log(e + 1e-9))
+            t3 = time.perf_counter_ns()
+        else:
+            t2 = t3 = t1
         parts["lgbm"].append((t1 - t0) / 1e3)
         parts["ae"].append((t2 - t1) / 1e3)
         parts["total"].append((t3 - t0) / 1e3)

@@ -75,7 +75,7 @@ m5:                         # Milestone 5: cascade-wide false-alarm control
   half_life_s: 3600         # crc_weighted: weight halves every hour of label age
 
 m6:                         # Milestone 6: alert deduplication and correlation
-  methods: [crc_weighted, crc_rolling, union]
+  methods: [crc, crc_weighted, crc_rolling, union]
   alphas: [0.001, 0.005, 0.01, 0.02, 0.05]   # full sweep; 0.1% = Paper 4 headline, 1% = guarantee check
   windows_s: [0, 10, 60, 300, 3600]   # 0 = no correlation (every alert is an incident)
   type_head: {cap_per_k: 20000, min_per_family: 1500, early_stopping: 30}
@@ -114,6 +114,8 @@ m7:                         # Milestone 7: baselines and ablations
 
 stage2:
   input: full_flow          # full_flow (decides at flow end); prefix option reserved
+  score: lgbm               # cascade Stage 2 score: lgbm (Paper 4: LightGBM probability only) | fused (LightGBM + AE
+                            # stacking; results before 2026-12-09). The AE is still trained (LOAO ablation, stage2_eval).
   k2: 64
   stage1_mode: per_k        # which Stage 1 decides what gets escalated
   params:                   # LightGBM on host-agnostic full-flow features

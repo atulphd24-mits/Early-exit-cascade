@@ -17,12 +17,12 @@ from src.eval.plots import MARKERS, SERIES, plt, save  # noqa: E402
 from src.eval.objectives import read_results, write_results  # noqa: E402
 
 METHODS = ["union", "crc", "crc_rolling", "crc_weighted"]
-NAMES = {"union": "union bound", "crc": "CRC", "crc_rolling": "CRC rolling", "crc_weighted": "CRC recency-weighted"}
+NAMES = {"union": "union bound", "crc": "CRC static", "crc_rolling": "CRC rolling", "crc_weighted": "CRC recency-weighted"}
 
 
 OPERATING_POINT = {0.001: "headline (Paper 4)", 0.01: "guarantee check"}
 FIXED_TARGETS = [10, 25, 50, 100, 200, 500]   # false alerts per day
-CURVE_METHODS = ["union", "crc_rolling", "crc_weighted"]
+CURVE_METHODS = ["union", "crc", "crc_rolling", "crc_weighted"]
 
 
 def _interp_detection(curve, target):
@@ -52,7 +52,7 @@ def matched_far(exp, grid):
     df = pd.DataFrame(rows)
     df["target_false_alerts_per_day"] = df.groupby(["seed", "target_source"])["target_false_alerts_per_day"].transform("first")
     gain = df.pivot_table(index=["seed", "target_source"], columns="method", values="matched_detection")
-    for m in ("crc_rolling", "crc_weighted"):
+    for m in ("crc", "crc_rolling", "crc_weighted"):
         gain[f"matched_detection_gain_{m}_vs_union"] = gain[m] - gain["union"]
     summ = df.groupby(["target_source", "method"]).agg(
         target_false_alerts_per_day=("target_false_alerts_per_day", "mean"),

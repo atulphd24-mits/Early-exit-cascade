@@ -34,7 +34,7 @@ def run_offline(cfg, log=print):
     res_dir = os.path.join(cfg["paths"]["results"], cfg["name"])
     split = load_all(cfg)
     s1 = Stage1.load(os.path.join(res_dir, "stage1", "models", "per_k"))
-    s2 = Stage2.load(os.path.join(res_dir, "stage2", "model"))
+    s2 = Stage2.load(os.path.join(res_dir, "stage2", "model"), score=cfg["stage2"].get("score", "fused"))
     res = evaluate_cascade(s1, s2, split, cfg)
     _write(os.path.join(res_dir, "cascade_offline"), res)
     pd.set_option("display.width", 220)

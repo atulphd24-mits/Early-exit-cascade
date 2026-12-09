@@ -160,7 +160,7 @@ def run_m7(cfg, log=print):
 
     for alpha in m7["alphas"]:
         lam_by, _ = lambdas(ctx, alpha)
-        for method in ("union", "crc_rolling", "crc_weighted"):
+        for method in ("union", "crc", "crc_rolling", "crc_weighted"):
             alert, stage, exit_k, t_dec = decide(ctx, method, lam_by[method])
             packets = np.where(stage == 1, exit_k, n_pk)
             record("cascade", method, alpha, alert, t_dec, packets, cascade_cpu(cost, stage, exit_k), stage)

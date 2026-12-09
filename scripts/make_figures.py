@@ -81,7 +81,7 @@ def ciciot_figures():
     c = read_results(p)
     fig, ax = plots.plt.subplots(figsize=(4.6, 3.2))
     lines = [("cascade, static pooled CRC", "cascade_detection", "Cascade, static pooled CRC", "-"),
-             ("cascade, rolling CRC (chained)", "cascade_detection", "Cascade, rolling CRC", "--"),
+             ("cascade, rolling CRC (chained), full label feedback (upper bound)", "cascade_detection", "Cascade, rolling CRC (upper bound)", "--"),
              ("cascade, static pooled CRC", "Guida k=3: detection", "Guida k = 3", "-"),
              ("cascade, static pooled CRC", "Guida k=5: detection", "Guida k = 5", "-"),
              ("cascade, static pooled CRC", "Guida, k on validation (max detection): detection",

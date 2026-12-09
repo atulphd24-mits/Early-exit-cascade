@@ -38,7 +38,7 @@ from src.models.stage1_lgbm import PrefixData, Stage1  # noqa: E402
 OUT = "results/rtt_check"
 LAN = "192.168.10."
 ALPHAS = (0.001, 0.01)
-METHODS = ("union", "crc_rolling")
+METHODS = ("union", "crc", "crc_rolling")
 # (resolution, flow table). Since the dedup-default switch every cic2017_* config is on the deduplicated table
 # (duplicate frames within 100 us dropped, TCP RSTs only within 10 us), so cic2017_main is the full-resolution
 # base and cic2017_dedup is the same model. Captured-table and RST-unexempted (dd100) results:
@@ -391,7 +391,7 @@ def summarise_eval():
     write_results(agg.reset_index(), f"{OUT}/matched_eval.csv")
     pd.set_option("display.width", 250, "display.max_rows", 400)
     v = agg.reset_index()
-    print(v[v["method"] == "crc_rolling"][keys[:6] + ["n_seeds", "detection_mean", "far_over_alpha_mean",
+    print(v[v["method"] == "crc"][keys[:6] + ["n_seeds", "detection_mean", "far_over_alpha_mean",
                                                       "decided_k_le_2_attack_mean", "packets_median_attack_mean",
                                                       "episode_ttd_median_s_mean", "ess_attack_mean",
                                                       "ess_benign_mean"]]
@@ -439,7 +439,7 @@ def episodes(exps):
                                      missed_max_duration_s=("missed_max_duration_s", "max")).reset_index()
     write_results(agg, f"{OUT}/episodes.csv")
     pd.set_option("display.width", 250, "display.max_rows", 400)
-    print(agg[agg["method"] == "crc_rolling"].round(3).to_string(index=False))
+    print(agg[agg["method"] == "crc"].round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

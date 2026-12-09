@@ -20,10 +20,11 @@ METRICS = ["detection", "alert_reduction_ratio", "attack_alert_reduction", "fals
            "false_alerts_per_day", "false_incidents_per_day", "attack_incidents_per_day",
            "incidents_per_episode_median", "incident_purity", "incident_type_accuracy",
            "incident_class_purity_mean", "correlation_us_per_alert"]
-# CIC-IDS2017 headline calibration = rolling CRC; weighted CRC and the union bound are secondary series
-SERIES_ORDER = [("crc_rolling", "src_dst"), ("crc_rolling", "src_dst_type"), ("crc_weighted", "src_dst"), ("union", "src_dst")]
+# Paper 4 headline calibration = static CRC (deployable: no labels on dismissed flows); rolling CRC = full label
+# feedback (upper bound); weighted CRC and the union bound are secondary series
+SERIES_ORDER = [("crc", "src_dst"), ("crc", "src_dst_type"), ("crc_rolling", "src_dst"), ("union", "src_dst")]
 OPERATING_POINT = {0.001: "headline (Paper 4)", 0.01: "guarantee check"}
-LABEL = {"crc_rolling": "CRC rolling", "crc_weighted": "CRC weighted", "union": "union bound", "src_dst_type": "(src, dst, type)", "src_dst": "(src, dst)"}
+LABEL = {"crc": "CRC static", "crc_rolling": "CRC rolling (full label feedback)", "crc_weighted": "CRC weighted", "union": "union bound", "src_dst_type": "(src, dst, type)", "src_dst": "(src, dst)"}
 
 
 def main(exp="cic2017_main"):

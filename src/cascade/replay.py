@@ -56,7 +56,7 @@ def run_replay(cfg, alpha=0.01, max_flows=None, log=print, write=True):
     if max_flows:
         split["test"] = split["test"].iloc[:max_flows].reset_index(drop=True)
     s1 = Stage1.load(os.path.join(res, "stage1", "models", "per_k"))
-    s2 = Stage2.load(os.path.join(res, "stage2", "model"))
+    s2 = Stage2.load(os.path.join(res, "stage2", "model"), score=cfg["stage2"].get("score", "fused"))
     sc = build_scores(cfg, s1, s2, split)   # batch scores: references + the check
     cal, test = sc["calib"], sc["test"]
 

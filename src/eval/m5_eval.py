@@ -116,7 +116,7 @@ def build_context(cfg, log=print):
     share = cc["alpha_stage2_share"]
     split = load_all(cfg)
     s1 = Stage1.load(os.path.join(res, "stage1", "models", "per_k"))
-    s2 = Stage2.load(os.path.join(res, "stage2", "model"))
+    s2 = Stage2.load(os.path.join(res, "stage2", "model"), score=cfg["stage2"].get("score", "fused"))
     sc = build_scores(cfg, s1, s2, split)
     cal, test = sc["calib"], sc["test"]
     log(f"[m5] scores built: calib {len(cal['y']):,}, test {len(test['y']):,}")
@@ -188,7 +188,7 @@ def _finite(x):
     return x[np.isfinite(x)] if np.isfinite(x).any() else np.array([np.nan])
 
 
-def matched_far_curve(ctx, n_days, alphas, methods=("union", "crc_rolling", "crc_weighted")):
+def matched_far_curve(ctx, n_days, alphas, methods=("union", "crc", "crc_rolling", "crc_weighted")):
     """Observed false alerts / day and detection over a fine alpha grid, so methods can be compared
     at equal OBSERVED false alerts per day rather than at equal alpha (Milestone 6 review)."""
     y = ctx["test"]["y"]

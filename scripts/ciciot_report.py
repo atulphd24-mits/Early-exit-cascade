@@ -58,7 +58,8 @@ CONFIG = "configs/ciciot2023.yaml"
 SEEDS = tuple(int(s) for s in os.environ.get("EEC_REPORT_SEEDS", "42 1 2 3 4").split())   # override for smoke runs
 ALPHAS = (0.001, 0.01)
 CURVE = np.geomspace(1e-4, 0.1, 31)
-CASCADE = {"cascade, static pooled CRC": "crc", "cascade, rolling CRC (chained)": "crc_rolling"}
+CASCADE = {"cascade, static pooled CRC": "crc",
+           "cascade, rolling CRC (chained), full label feedback (upper bound)": "crc_rolling"}
 GUIDA_FIXED = (2, 3, 5)
 RULES = {"k chosen on validation: max detection": "Guida, k on validation (max detection)",
          "k chosen on validation: smallest k within 0.5 pt of best": "Guida, k on validation (smallest k within 0.5 pt)",

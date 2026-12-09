@@ -67,8 +67,8 @@ def main(*exps):
     casc = [p for p in glob.glob("results/rtt_check/matched_eval*.csv") if ".obj" in p or p.endswith("matched_eval.csv")]
     if len(rtt) and casc:
         c = read_results("results/rtt_check/matched_eval.csv")
-        c = c[c["experiment"].isin(exps) & c["variant"].str.contains("RTT-matched") & (c["method"] == "crc_rolling")]
-        c = c.assign(baseline="cascade (crc_rolling)", variant="-", split=c["variant"])
+        c = c[c["experiment"].isin(exps) & c["variant"].str.contains("RTT-matched") & c["method"].isin(["crc", "crc_rolling"])]
+        c = c.assign(baseline="cascade (" + c["method"] + ")", variant="-", split=c["variant"])
         rtt = pd.concat([rtt, c[[x for x in c.columns if x in rtt.columns]]], ignore_index=True)
     write_results(rtt, "results/external_baselines/rtt_matched.csv")
     pd.set_option("display.width", 260, "display.max_rows", 200)

@@ -25,7 +25,7 @@ from src.eval.objectives import read_results, write_results  # noqa: E402
 from src.eval.stage2_eval import load_all  # noqa: E402
 
 SEEDS = (42, 1, 2, 3, 4)
-METHODS = ("crc_rolling", "crc_weighted")
+METHODS = ("crc", "crc_rolling", "crc_weighted")
 HEADLINE = (0.001, 0.01)
 
 
@@ -86,8 +86,8 @@ def main(exp="cic2017_dedup_notiming_k2"):
     pd.set_option("display.width", 250)
     print("\nAt the cascade's observed FAR for alpha = 0.1% and 1% (mean over seeds):")
     print(head.groupby(["method", "alpha"])[["cascade_far"] + det].mean().round(4).T.to_string())
-    print("\nWhole grid, mean over seeds and alphas, crc_rolling:")
-    print(df[df["method"] == "crc_rolling"].groupby("alpha")[["cascade_far"] + det].mean().round(4).to_string())
+    print("\nWhole grid, mean over seeds and alphas, crc (static):")
+    print(df[df["method"] == "crc"].groupby("alpha")[["cascade_far"] + det].mean().round(4).to_string())
 
 
 if __name__ == "__main__":
