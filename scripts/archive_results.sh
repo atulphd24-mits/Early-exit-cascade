@@ -35,6 +35,7 @@ CIC-IDS2017 headline calibration = rolling CRC (crc_rolling) in every table / fi
 | External baselines (Guida et al. with the same features, TRIAGE), matched observed FAR | external_baselines/ | scripts/aggregate_external.py, scripts/matched_observed_far.py |
 | Latency / CPU per flow, replay timing, correlation cost (idle, pinned, 1 thread) | timing_summary_cic2017_dedup_notiming_k2/; cic2017_dedup_notiming_k2/seed*/timing | scripts/timing_portable.sh run cic2017_dedup_notiming_k2 |
 | Core scaling: sharded replay on 1 / 4 / 12 physical cores, throughput, latency, efficiency | core_scaling/ | scripts/core_scaling.py |
+| **Paper 4 package (Computer Networks): final tables T1-T9, figures F1-F5 (vector PDF + PNG + data CSV), method details; see paper4/README.md** | paper4/ | scripts/paper4_package.py |
 | CIC-IoT-2023: per-class labels, manifest, split counts | ciciot2023/sanity/ | scripts/run_experiment.py --stage prepare (src/data/ciciot.py) |
 | CIC-IoT-2023: leakage check (rule a vs rule b) | ciciot2023/leakage/ | scripts/ciciot_leakage.py |
 | CIC-IoT-2023: Stage 1 feature importance at k = 1 (gain, mean abs SHAP on 20k test flows; overall and the 5 largest classes; header-derived features flagged) | ciciot2023/importance/ | scripts/ciciot_importance.py |
