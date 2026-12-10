@@ -1,3 +1,4 @@
+# NOT USED IN PAPER 4 (earlier NetFlow v2 run, no results kept): Paper 4 uses the v3 configs (nf_*_v3.yaml).
 # Flow-level stress test (Milestone 8, item 3) on NF-UNSW-NB15-v2. Set paths/netflow.path to the download folder.
 extends: base.yaml
 dataset: nf_unsw_nb15_v2

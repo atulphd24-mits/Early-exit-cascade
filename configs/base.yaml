@@ -86,7 +86,7 @@ online:                     # ACI / conformal PID on the cascade lambda (src/con
   ki: 0.05
   i_max: 20.0
 
-netflow:                    # flow-level stress test on NetFlow v2 (src/eval/netflow_eval.py)
+netflow:                    # flow-level stress test on NetFlow v3 (Paper 4; configs/nf_*_v3.yaml, src/eval/netflow_eval.py)
   path: null
   train_cap: 2000000
   n_periods: 10             # test split cut into 10 contiguous periods (time or row order)

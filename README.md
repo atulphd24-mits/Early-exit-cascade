@@ -2,7 +2,7 @@
 
 Stage 1 (LightGBM) scores each flow after every packet k = 1..20. A class-conditional
 split-conformal set decides whether to alert, dismiss or wait for another packet. Flows still
-ambiguous at k_max go to Stage 2 (LightGBM + benign-trained autoencoder). The false-alarm
+ambiguous at k_max go to Stage 2 (full-flow LightGBM; Paper 4 uses LightGBM only, `stage2.score: lgbm`). The false-alarm
 budget alpha is split across all exits, so the end-to-end false-alarm rate stays at or below
 alpha. Alerts are then deduplicated and correlated by a simple supporting component (the main
 alert-correlation contribution belongs to a separate paper).
@@ -37,14 +37,20 @@ These were open before Milestone 2 and are now settled (see `configs/base.yaml`,
 - The label source: BCCC-CIC-IDS-2017 (no Engelen et al. CSVs were available)
 - Main model (Paper 4): no timing features at k <= 2 (`configs/cic2017_dedup_notiming_k2.yaml`); NetFlow ACI main
   variant: corrected denominator + skip guard (bound = ablation); autoencoder: negative ablation only
-- CIC-IDS2017 headline calibration: **rolling CRC** (`crc_rolling`) in every CIC-IDS2017 table and figure;
-  recency-weighted CRC (`crc_weighted`) is a secondary row. The paired block bootstrap uses rolling CRC as its
-  reference (`scripts/block_bootstrap.py`); M6 figures plot rolling first. (CIC-IoT-2023: static pooled CRC, see below.)
+- Stage 2 score (since 2026-12-09): **LightGBM only** (`stage2.score: lgbm` in `configs/base.yaml`): the
+  probability of the saved Stage 2 LightGBM, nothing retrained. The autoencoder is still trained for the LOAO ablation
+  only. Main-model results (CIC-IDS2017 and CIC-IoT-2023) were re-evaluated with it (`scripts/run_lgbm_static.sh`);
+  all-features-model results (`cic2017_main`: m5_summary/, m6_summary/, m7_summary/, m8_summary/, seed_summary/,
+  LOAO) still carry the earlier stacked LightGBM + AE score
+- Headline calibration (both datasets, since 2026-12-09): **static CRC** (m5 method `crc`; CIC-IoT: pooled
+  calibration blocks). It is deployable as it stands: it needs no labels on dismissed flows. **Rolling CRC** (`crc_rolling`) is a
+  secondary row labelled "full label feedback (upper bound)"; recency-weighted CRC likewise. The paired block
+  bootstrap uses static CRC as its reference; M6 plots static first
 - Which model each CIC-IDS2017 result comes from: the main model's summaries are the `*_cic2017_dedup_notiming_k2`
-  folders (M5, M6, M7, paired block bootstrap `m8_summary_cic2017_dedup_notiming_k2/`, timing, external
-  baselines, core scaling). **The online / ACI / PID FAR results on CIC-IDS2017 (`m8_summary/online_far*`,
-  `scripts/online_far.py`) are for the all-features model `cic2017_main`** (the script is hard-wired to it and was
-  not re-run for the main model); so are the other `m8_summary/` tables, LOAO and the offline seed summary
+  folders (M5, M6, M7, paired block bootstrap and ACI `m8_summary_cic2017_dedup_notiming_k2/`, timing, external
+  baselines, core scaling). ACI on the main model: `scripts/online_far.py cic2017_dedup_notiming_k2` (corrected
+  denominator + skip guard, 300 s / 3,600 s triage delays). `m8_summary/` (no suffix) is the all-features model,
+  and so are LOAO and the offline seed summary
 - Dismissals are final in the main results. Provisional dismissal (`scripts/episode_compare.py`: dismissed flows keep
   being scored up to k_max and by Stage 2, CRC recomputed at the same alpha) is an optional safety net: episode
   detection 0.87 -> 0.95, Stage 2 load 8% -> 85% of flows, recovered episodes detected at flow end. Early dismissal

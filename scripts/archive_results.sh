@@ -20,8 +20,10 @@ this archive comes from that table unless the folder name starts with superseded
 *_cic2017_dedup_notiming_k2 folders. cic2017_main is the all-features model (ablation / reference); the folders
 without a suffix (m5_summary/, m7_summary/, timing_summary/, seed_summary/) and every M6 / M8 table belong to it.
 NetFlow / ACI and ToN-IoT results are final as frozen (main ACI variant: corrected denominator + skip guard).
-CIC-IDS2017 headline calibration = rolling CRC (crc_rolling) in every table / figure, weighted CRC a secondary row
-(block bootstrap reference: crc_rolling). CIC-IoT-2023 headline = static CRC on the pooled calibration blocks.
+Stage 2 = LightGBM only (stage2.score: lgbm, since 2026-12-09) for every main-model and CIC-IoT-2023 result; the
+all-features model's folders keep the earlier stacked LightGBM + AE score. Headline calibration on both datasets =
+static CRC (m5 "crc"; CIC-IoT: pooled calibration blocks; block bootstrap reference "cascade crc"); rolling CRC is a
+secondary row, "full label feedback (upper bound)". NetFlow results are NetFlow v3 (nf_*_v3).
 
 ## Main model: headline tables
 
@@ -31,19 +33,20 @@ CIC-IDS2017 headline calibration = rolling CRC (crc_rolling) in every table / fi
 | Episode time-to-detect | m5_summary_cic2017_dedup_notiming_k2/episode_ttd.* | scripts/aggregate_m5.py cic2017_dedup_notiming_k2 |
 | Baselines vs cascade (M7) | m7_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m7.py cic2017_dedup_notiming_k2 |
 | Paired block-bootstrap 95% CIs (episodes + 1-h benign blocks, 2000 draws), cascade vs union / full-flow / Stage 2 / heuristic / Guida / TRIAGE, alpha = 0.1% and 1% | m8_summary_cic2017_dedup_notiming_k2/ (paired_block_bootstrap: differences; block_bootstrap_values: each method) | scripts/block_bootstrap.py cic2017_dedup_notiming_k2 |
+| ACI corrected denominator + skip guard on the main model (300 s / 3600 s triage delays), static / rolling / weighted CRC: overall and per-day FAR / alpha | m8_summary_cic2017_dedup_notiming_k2/online_far* | scripts/online_far.py cic2017_dedup_notiming_k2 |
+| Guida et al. k = 3 WITH timing features under RTT matching (shortcut figure) | cic2017_main_guida_rtt/; external_baselines/rtt_matched.csv | scripts/run_experiment.py --config configs/cic2017_main_guida_rtt.yaml --stage external |
 | Alert correlation (M6): alert reduction, false incidents / day, incident purity, type accuracy | m6_summary_cic2017_dedup_notiming_k2/ | scripts/aggregate_m6.py cic2017_dedup_notiming_k2 |
 | External baselines (Guida et al. with the same features, TRIAGE), matched observed FAR | external_baselines/ | scripts/aggregate_external.py, scripts/matched_observed_far.py |
 | Latency / CPU per flow, replay timing, correlation cost (idle, pinned, 1 thread) | timing_summary_cic2017_dedup_notiming_k2/; cic2017_dedup_notiming_k2/seed*/timing | scripts/timing_portable.sh run cic2017_dedup_notiming_k2 |
 | Core scaling: sharded replay on 1 / 4 / 12 physical cores, throughput, latency, efficiency | core_scaling/ | scripts/core_scaling.py |
-| **Paper 4 package (Computer Networks): final tables T1-T9, figures F1-F5 (vector PDF + PNG + data CSV), method details; see paper4/README.md** | paper4/ | scripts/paper4_package.py |
+| **Paper 4 package (Computer Networks): headline tables T0a / T0b, final tables T1-T9, figures F1-F5 (vector PDF + PNG + data CSV), method details; see paper4/README.md** | paper4/ | scripts/paper4_package.py |
 | CIC-IoT-2023: per-class labels, manifest, split counts | ciciot2023/sanity/ | scripts/run_experiment.py --stage prepare (src/data/ciciot.py) |
 | CIC-IoT-2023: leakage check (rule a vs rule b) | ciciot2023/leakage/ | scripts/ciciot_leakage.py |
 | CIC-IoT-2023: Stage 1 feature importance at k = 1 (gain, mean abs SHAP on 20k test flows; overall and the 5 largest classes; header-derived features flagged) | ciciot2023/importance/ | scripts/ciciot_importance.py |
 | CIC-IoT-2023: cascade vs Guida, overall / per class, FAR on Benign_Final vs background, bootstrap CIs, matched observed FAR + crossover, capture-boundary FAR | ciciot2023/report/ | scripts/ciciot_report.py (decide <seed>, aggregate) |
 
-Only for the all-features model (cic2017_main), not re-run for the main model: online / ACI / PID FAR on
-CIC-IDS2017 (m8_summary/online_far*; scripts/online_far.py is hard-wired to cic2017_main), the other m8_summary/
-tables (frontier, heuristic stress test, CRC diagnostics, its own block bootstrap), LOAO, offline seed summary.
+Only for the all-features model (cic2017_main): m8_summary/ (online FAR with total-denominator ACI / PID, frontier,
+heuristic stress test, CRC diagnostics, its own block bootstrap), LOAO, offline seed summary.
 
 ## All-features model (cic2017_main) and supporting analyses
 

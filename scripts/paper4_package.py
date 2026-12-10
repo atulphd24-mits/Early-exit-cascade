@@ -1,7 +1,8 @@
 """
 Paper 4 (Computer Networks) package: final tables and figures from SAVED results only (no training, no model
-inference). Main model = cic2017_dedup_notiming_k2, CIC-IDS2017 headline calibration = rolling CRC; CIC-IoT-2023
-headline = static CRC on the pooled calibration blocks. Rows that come from another model say so in their own
+inference; Stage 2 = LightGBM only, stage2.score: lgbm). Main model = cic2017_dedup_notiming_k2. Headline
+calibration on both datasets = static CRC (deployable: needs no labels on dismissed flows; CIC-IoT: pooled
+calibration blocks); rolling CRC = full label feedback (upper bound), a secondary row. Rows that come from another model say so in their own
 `model` column.
 
   python scripts/paper4_package.py            -> results/paper4/{tables,figures}/, results/paper4/README.md is static
@@ -71,6 +72,85 @@ def _rd(path):
     return pd.read_csv(os.path.join(R, path))
 
 
+
+# ------------------------------------------------------------------------------------------------ headline tables
+UB = "full label feedback (upper bound)"
+
+
+def t0_headline_cic2017():
+    """Block-bootstrap values (95% CI over 19 attack episodes x 26 one-hour benign blocks, 2000 draws, seeds averaged
+    in each draw), worst-day FAR / alpha from M5 (cascade) and online_far (ACI); ACI rows: seed mean (sd)."""
+    bv = _rd(f"m8_summary_{MAIN}/block_bootstrap_values.csv")
+    name = {"cascade crc": "Cascade, static CRC (headline)",
+            "cascade crc_rolling": f"Cascade, rolling CRC: {UB}",
+            "cascade crc_weighted": f"Cascade, recency-weighted CRC: {UB}",
+            "cascade union": "Cascade, union bound", "full_flow_lgbm": "Full-flow LightGBM",
+            "Guida k=3": "Guida et al. RF, k = 3",
+            "Guida, k on validation (max detection)": "Guida et al. RF, k on validation (max detection)",
+            "Guida, k on validation (smallest k within 0.5 pt)": "Guida et al. RF, k on validation (smallest k)",
+            "Guida, oracle k on test (upper bound)": "Guida et al. RF, oracle k (upper bound)",
+            "TRIAGE delta=0.01, analyst 2%": "TRIAGE (delta = 0.01, analyst 2%)",
+            "heuristic 0.99/0.01": "Heuristic cascade 0.99 / 0.01"}
+    bv = bv[bv["method"].isin(name)]
+    rows = []
+    for (m, a), g in bv.groupby(["method", "alpha"], dropna=False):
+        r = {"method": name[m], "alpha": a}
+        for _, x in g.iterrows():
+            f = 1e3 if x["metric"] == "episode_ttd_median_s" else 1
+            k = x["metric"].replace("episode_ttd_median_s", "episode_ttd_median_ms")
+            r[k], r[k + "_lo"], r[k + "_hi"] = x["value"] * f, x["ci95_low"] * f, x["ci95_high"] * f
+        rows.append(r)
+    out = pd.DataFrame(rows)
+    out = out[out["alpha"].isna() | out["alpha"].isin([0.001, 0.01])]
+    wd = _rd(f"m5_summary_{MAIN}/worst_day.csv")
+    for meth, lab in (("crc", "Cascade, static CRC (headline)"), ("crc_rolling", f"Cascade, rolling CRC: {UB}")):
+        for _, w in wd[wd["method"] == meth].iterrows():
+            out.loc[(out["method"] == lab) & np.isclose(out["alpha"], w["alpha"]), "worst_day_far_over_alpha"] = \
+                w["worst_day_far_over_alpha_mean"]
+    of = _rd(f"m8_summary_{MAIN}/online_far.csv")
+    ow = _rd(f"m8_summary_{MAIN}/online_far_worst_day.csv")
+    for ds in (300, 3600):
+        meth = f"ACI (triaged alerts, {ds} s delay, corrected denominator, skip guard)"
+        for a in (0.001, 0.01):
+            x = of[(of["method"] == meth) & (of["day"] == "all") & np.isclose(of["alpha"], a)]
+            w = ow[(ow["method"] == meth) & np.isclose(ow["alpha"], a)]
+            if x.empty:
+                continue
+            x = x.iloc[0]
+            out = pd.concat([out, pd.DataFrame([{
+                "method": f"Cascade, ACI corrected + skip ({ds} s triage delay)", "alpha": a,
+                "detection": x["detection_mean"], "detection_seed_sd": x["detection_std"],
+                "far": x["far_mean"], "far_over_alpha": x["far_over_alpha_mean"],
+                "far_over_alpha_seed_sd": x["far_over_alpha_std"],
+                "false_alerts_per_day": x["false_alerts_per_day_mean"],
+                "worst_day_far_over_alpha": w["worst_day_far_over_alpha_mean"].iloc[0] if len(w) else np.nan}])])
+    order = list(dict.fromkeys(list(name.values())[:1] + [f"Cascade, ACI corrected + skip ({d} s triage delay)"
+                                                          for d in (300, 3600)] + list(name.values())[1:]))
+    out["_o"] = out["method"].map({v: i for i, v in enumerate(order)})
+    out = out.sort_values(["alpha", "_o"], na_position="last").drop(columns="_o")
+    out.insert(0, "model", f"{MAIN}, Stage 2 = LightGBM only")
+    keep = ["model", "method", "alpha"] + [c for c in (
+        "detection", "detection_lo", "detection_hi", "detection_seed_sd", "far", "far_over_alpha", "far_over_alpha_lo",
+        "far_over_alpha_hi", "far_over_alpha_seed_sd", "worst_day_far_over_alpha", "false_alerts_per_day",
+        "false_alerts_per_day_lo", "false_alerts_per_day_hi", "episode_detection", "episode_detection_lo",
+        "episode_detection_hi", "episode_ttd_median_ms", "episode_ttd_median_ms_lo", "episode_ttd_median_ms_hi",
+        "packets_mean", "precision", "f1", "mcc") if c in out]
+    _csv(out[keep], "T0a_headline_cic2017.csv")
+
+
+def t0_headline_ciciot():
+    a = _rd("ciciot2023/report/main.obj1.csv")
+    b = _rd("ciciot2023/report/main.obj2.csv")
+    m = a.merge(b, on=["variant", "alpha"], suffixes=("", "_dup"))
+    m = m[[c for c in m.columns if not c.endswith("_dup") and c != "objective"]]
+    for c in [c for c in m.columns if c.startswith("episode_ttd_median_s")]:
+        m[c.replace("episode_ttd_median_s", "episode_ttd_median_ms")] = m[c] * 1e3
+    m = m.drop(columns=[c for c in m.columns if c.startswith("episode_ttd_median_s")])
+    m["variant"] = m["variant"].replace({"cascade, static pooled CRC": "Cascade, static pooled CRC (headline)",
+                                         f"cascade, rolling CRC (chained), {UB}": f"Cascade, rolling CRC (chained): {UB}"})
+    m.insert(0, "model", "ciciot2023, Stage 2 = LightGBM only")
+    _csv(m, "T0b_headline_ciciot2023.csv")
+
 # ------------------------------------------------------------------------------------------------ tables
 def t1_dataset_stats():
     rows = []
@@ -119,7 +199,9 @@ def t1_dataset_stats():
 def t2_rtt_matched():
     d = _rd("external_baselines/rtt_matched.obj1.csv")
     d = d[d["experiment"] == MAIN].copy()
-    d["method"] = np.where(d["baseline"] == "guida_rf", "Guida et al. RF, k = 3", "cascade, rolling CRC")
+    d["method"] = d["baseline"].map({"guida_rf": "Guida et al. RF, k = 3", "cascade (crc)": "cascade, static CRC",
+                                     "cascade (crc_rolling)": "cascade, rolling CRC: full label feedback (upper bound)"})
+    d = d[d["method"].notna()]
     out = d[["method", "alpha", "n_seeds", "detection_mean", "detection_ci_lo_mean", "detection_ci_hi_mean",
              "far_over_alpha_mean", "far_over_alpha_ci_lo_mean", "far_over_alpha_ci_hi_mean", "far_mean",
              "episode_detection_mean", "decided_k_le_3_attack_mean"]].rename(columns=lambda c: c.replace("_mean", ""))
@@ -127,12 +209,16 @@ def t2_rtt_matched():
     out["evaluation"] = ("test TCP handshakes, RTT-matched by coarsened exact matching, recalibrated on matched "
                          "benign; seed mean of per-seed 95% cluster-bootstrap CIs (benign by host pair, attack by "
                          "episode)")
+    out["feasibility"] = np.where((out["method"] == "cascade, static CRC") & (out["alpha"] < 0.002),
+                                  "INFEASIBLE: static CRC abstains (never alerts). The RTT-matched calibration set has "
+                                  "1,005 benign flows, about 500 in the CRC risk set, and alpha = 0.1% needs >= 999 "
+                                  "(src/conformal/crc.py: lambda = -inf); rolling CRC adds labelled test flows", "")
     _csv(out.sort_values(["alpha", "method"]), "T2_rtt_matched.csv")
 
 
 def t3_timestamp_resolution():
     m = _rd("rtt_check/matched_eval.obj1.csv")
-    m = m[(m["variant"] == "all flows") & (m["method"] == "crc_rolling")]
+    m = m[(m["variant"] == "all flows") & (m["method"] == "crc")]
     keep = {MAIN: ("main (no timing at k <= 2)", "full (1 us)"),
             "cic2017_dedup_q1ms_notiming_k2": ("main (no timing at k <= 2)", "1 ms"),
             ALL: ("all features (ablation)", "full (1 us)"),
@@ -214,10 +300,10 @@ def t6_heuristic():
     out = h[["variant", "day", "n_seeds", "fpr_mean", "fpr_std", "false_alerts_per_day_mean", "detection_mean"]].copy()
     out.columns = ["threshold", "day", "n_seeds", "realised_far", "realised_far_sd", "false_alerts", "detection"]
     out.insert(0, "model", MAIN)
-    ref = b[(b["baseline"] == "cascade") & (b["variant"] == "crc_rolling") & b["alpha"].isin([0.001, 0.01])]
+    ref = b[(b["baseline"] == "cascade") & (b["variant"] == "crc") & b["alpha"].isin([0.001, 0.01])]
     r = ref[["variant", "alpha", "day", "n_seeds", "fpr_mean", "fpr_std", "false_alerts_per_day_mean",
              "detection_mean"]].copy()
-    r["threshold"] = "cascade rolling CRC, alpha = " + r["alpha"].map(lambda a: f"{a:g}") + " (reference)"
+    r["threshold"] = "cascade static CRC, alpha = " + r["alpha"].map(lambda a: f"{a:g}") + " (reference)"
     r = r.drop(columns=["variant", "alpha"]).rename(columns={"fpr_mean": "realised_far", "fpr_std": "realised_far_sd",
                                                             "false_alerts_per_day_mean": "false_alerts",
                                                             "detection_mean": "detection"})
@@ -246,7 +332,7 @@ def t7_provisional():
                                              stage2_load_sd=("stage2_fraction", "std"),
                                              packets_mean_attack=("packets_mean_attack", "mean")).reset_index()
     g.insert(0, "model", MAIN)
-    g["note"] = ("rolling CRC; provisional dismissal: dismissed flows keep being scored to k_max and by Stage 2, CRC "
+    g["note"] = ("static CRC; provisional dismissal: dismissed flows keep being scored to k_max and by Stage 2, CRC "
                  "recomputed at the same alpha; stage2_load = share of test flows scored by Stage 2")
     _csv(g, "T7_provisional_dismissal.csv")
 
@@ -317,9 +403,9 @@ def _line(ax, x, y, key, label, **kw):
 
 def f1_detection_vs_far():
     rows = []
-    # CIC-IDS2017: seed-mean matched observed-FAR curve (rolling CRC), full-flow LightGBM from M7 at its alphas
+    # CIC-IDS2017: seed-mean matched observed-FAR curve (static CRC), full-flow LightGBM from M7 at its alphas
     m = _rd("external_baselines/matched_observed_far.csv")
-    m = m[m["method"] == "crc_rolling"]
+    m = m[m["method"] == "crc"]
     val = "Guida, k chosen on validation: max detection: detection"
     g = m.groupby("alpha")[["cascade_far", "cascade_detection", "Guida k=3: detection", val]].mean().reset_index()
     g = g.sort_values("cascade_far")
@@ -328,7 +414,7 @@ def f1_detection_vs_far():
     cic = {"far": g["cascade_far"].to_numpy(), "cascade": g["cascade_detection"].to_numpy(),
            "guida3": g["Guida k=3: detection"].to_numpy(), "guida_val": g[val].to_numpy(),
            "ff_far": ff["fpr_mean"].to_numpy(), "ff_det": ff["detection_mean"].to_numpy(),
-           "title": "CIC-IDS2017 (rolling CRC)"}
+           "title": "CIC-IDS2017 (static CRC)"}
     # CIC-IoT-2023: static pooled CRC; full-flow = Stage 2 LightGBM on all test flows (one alpha = 0.5%)
     c = _rd("ciciot2023/report/matched_far_curve.csv")
     c = c[c["cascade"] == "cascade, static pooled CRC"].sort_values("cascade_far")
@@ -370,21 +456,21 @@ def f1_detection_vs_far():
 
 
 def f2_ttd_cdf():
-    """Per-episode TTD CDF, cascade (rolling CRC, alpha = 0.1%), five seeds pooled. Per-episode TTDs of Guida,
+    """Per-episode TTD CDF, cascade (static CRC, alpha = 0.1%), five seeds pooled. Per-episode TTDs of Guida,
     full-flow and TRIAGE are not saved (only their bootstrap median + CI): drawn as median markers with 95% CI."""
     eps = pd.concat([pd.read_csv(p).assign(seed=p.split("/")[-3]) for p in
                      sorted(glob.glob(os.path.join(R, MAIN, "seed*/m5/episodes.csv")))])
     rows = []
     fig, ax = plt.subplots(figsize=(W1, 7.0 * CM))
     for a in (0.001,):
-        e = eps[(eps["method"] == "crc_rolling") & np.isclose(eps["alpha"], a)]
+        e = eps[(eps["method"] == "crc") & np.isclose(eps["alpha"], a)]
         n = len(e)
         t = np.sort(e["ttd_s"].dropna().to_numpy() * 1e3)
         y = np.arange(1, len(t) + 1) / n
         st = STYLE["cascade"]
         ax.step(np.r_[t[0], t], np.r_[0, y], where="post", color=st["color"], ls=st["ls"], lw=1.3,
                 label="Cascade (ours), per episode")
-        rows += [{"method": "cascade crc_rolling", "alpha": a, "ttd_ms": v, "cdf": yy, "kind": "per-episode"}
+        rows += [{"method": "cascade crc", "alpha": a, "ttd_ms": v, "cdf": yy, "kind": "per-episode"}
                  for v, yy in zip(t, y)]
     bv = _rd(f"m8_summary_{MAIN}/block_bootstrap_values.csv")
     bv = bv[bv["metric"] == "episode_ttd_median_s"]
@@ -403,8 +489,8 @@ def f2_ttd_cdf():
                     capsize=2, markersize=4, label=f"{lab}, median [95% CI]")
         rows.append({"method": meth, "alpha": a, "ttd_ms": v, "cdf": 0.5, "kind": "bootstrap median",
                      "ci_lo_ms": lo, "ci_hi_ms": hi})
-    c = bv[(bv["method"] == "cascade crc_rolling") & np.isclose(bv["alpha"], 0.001)].iloc[0]
-    rows.append({"method": "cascade crc_rolling", "alpha": 0.001, "ttd_ms": c["value"] * 1e3, "cdf": 0.5,
+    c = bv[(bv["method"] == "cascade crc") & np.isclose(bv["alpha"], 0.001)].iloc[0]
+    rows.append({"method": "cascade crc", "alpha": 0.001, "ttd_ms": c["value"] * 1e3, "cdf": 0.5,
                  "kind": "bootstrap median", "ci_lo_ms": c["ci95_low"] * 1e3, "ci_hi_ms": c["ci95_high"] * 1e3})
     ax.set_xscale("log")
     ax.set_xlabel("Episode time to detect (ms)")
@@ -416,29 +502,43 @@ def f2_ttd_cdf():
     _save(fig, "F2_episode_ttd_cdf", pd.DataFrame(rows))
 
 
+# F3 at alpha = 1%: at 0.1% the RTT-matched calibration set (1,005 benign flows, ~500 in the CRC risk set) is too
+# small for static CRC (needs >= 999), which then abstains; the 0.1% values stay in the data CSV and T2.
+F3_ALPHA = 0.01
+
+
 def f3_shortcut():
+    """Cascade (static CRC, LightGBM-only Stage 2) from the RTT check (all flows / RTT-matched, recalibrated on matched
+    benign); Guida k = 3: all flows from the external summary, RTT-matched from rtt_matched (with timing:
+    cic2017_main_guida_rtt)."""
     s = _rd("external_baselines/summary.obj1.csv")
     rt = _rd("external_baselines/rtt_matched.obj1.csv")
+    me = _rd("rtt_check/matched_eval.obj1.csv")
+    me = me[me["method"] == "crc"]
     rows = []
     for a in (0.001, 0.01):
-        for exp, feat in ((ALL, "timing at k ≤ 2"), (MAIN, "no timing at k ≤ 2")):
-            for meth, base, var in (("Cascade (ours)", "cascade", "crc_rolling"), ("Guida et al. RF, k = 3", "guida_rf", "k=3")):
-                r = s[(s["experiment"] == exp) & (s["split"] == "test") & (s["baseline"] == base) &
-                      (s["variant"] == var) & np.isclose(s["alpha"], a)]
-                rows.append({"alpha": a, "evaluation": "all test flows", "features": feat, "method": meth,
-                             "detection": r["detection_mean"].iloc[0] if len(r) else np.nan,
-                             "detection_sd": r["detection_std"].iloc[0] if len(r) else np.nan})
-                if base == "cascade":
-                    r = rt[(rt["experiment"] == exp) & rt["baseline"].str.startswith("cascade") & np.isclose(rt["alpha"], a)]
-                else:
-                    r = rt[(rt["experiment"] == exp) & (rt["baseline"] == "guida_rf") & np.isclose(rt["alpha"], a)]
-                rows.append({"alpha": a, "evaluation": "RTT-matched TCP handshakes", "features": feat, "method": meth,
-                             "detection": r["detection_mean"].iloc[0] if len(r) else np.nan,
+        for exp, gexp_rtt, feat in ((ALL, "cic2017_main_guida_rtt", "timing at k ≤ 2"), (MAIN, MAIN, "no timing at k ≤ 2")):
+            for ev, var in (("all test flows", "all flows"),
+                            ("RTT-matched TCP handshakes", "TCP handshakes, RTT-matched (CEM), recalibrated on matched benign")):
+                r = me[(me["experiment"] == exp) & (me["variant"] == var) & np.isclose(me["alpha"], a)]
+                rows.append({"alpha": a, "evaluation": ev, "features": feat, "method": "Cascade (ours)",
+                             "experiment": exp, "detection": r["detection_mean"].iloc[0] if len(r) else np.nan,
                              "ci_lo": r["detection_ci_lo_mean"].iloc[0] if len(r) else np.nan,
                              "ci_hi": r["detection_ci_hi_mean"].iloc[0] if len(r) else np.nan})
+            r = s[(s["experiment"] == exp) & (s["split"] == "test") & (s["baseline"] == "guida_rf") &
+                  (s["variant"] == "k=3") & np.isclose(s["alpha"], a)]
+            rows.append({"alpha": a, "evaluation": "all test flows", "features": feat, "method": "Guida et al. RF, k = 3",
+                         "experiment": exp, "detection": r["detection_mean"].iloc[0] if len(r) else np.nan,
+                         "detection_sd": r["detection_std"].iloc[0] if len(r) else np.nan})
+            r = rt[(rt["experiment"] == gexp_rtt) & (rt["baseline"] == "guida_rf") & np.isclose(rt["alpha"], a)]
+            rows.append({"alpha": a, "evaluation": "RTT-matched TCP handshakes", "features": feat,
+                         "method": "Guida et al. RF, k = 3", "experiment": gexp_rtt,
+                         "detection": r["detection_mean"].iloc[0] if len(r) else np.nan,
+                         "ci_lo": r["detection_ci_lo_mean"].iloc[0] if len(r) else np.nan,
+                         "ci_hi": r["detection_ci_hi_mean"].iloc[0] if len(r) else np.nan})
     d = pd.DataFrame(rows)
     fig, axes = plt.subplots(1, 2, figsize=(W1, 6.2 * CM), sharey=True)
-    a = 0.001
+    a = F3_ALPHA
     for ax, ev in zip(axes, ("all test flows", "RTT-matched TCP handshakes")):
         x = np.arange(2)
         for j, (meth, key) in enumerate((("Cascade (ours)", "cascade"), ("Guida et al. RF, k = 3", "guida3"))):
@@ -466,7 +566,7 @@ def f3_shortcut():
         ax.set_title(ev.replace("RTT-matched TCP handshakes", "RTT-matched"), loc="left")
         ax.set_ylim(0, 1.12)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Detection rate (α = 0.1%)")
+    axes[0].set_ylabel(f"Detection rate (α = {F3_ALPHA * 100:g}%)")
     h, lab = axes[0].get_legend_handles_labels()
     fig.legend(h, lab, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(w_pad=0.6, rect=(0, 0.07, 1, 1))
@@ -551,7 +651,7 @@ def f5_scaling():
 
 
 def main():
-    for f in (t1_dataset_stats, t2_rtt_matched, t3_timestamp_resolution, t4_netflow, t5_loao, t6_heuristic,
+    for f in (t0_headline_cic2017, t0_headline_ciciot, t1_dataset_stats, t2_rtt_matched, t3_timestamp_resolution, t4_netflow, t5_loao, t6_heuristic,
               t7_provisional, t8_leakage, t9_family_loss,
               f1_detection_vs_far, f2_ttd_cdf, f3_shortcut, f4_netflow_periods, f5_scaling):
         f()

@@ -1,6 +1,7 @@
 """
-Milestone 8, item 3: flow-level stress test on the NetFlow v2 datasets (NF-UNSW-NB15-v2,
-NF-ToN-IoT-v2, NF-CSE-CIC-IDS2018-v2): heuristic threshold sweep vs static conformal vs ACI on a
+Milestone 8, item 3: flow-level stress test on the NetFlow v3 datasets used in Paper 4 (NF-UNSW-NB15-v3,
+NF-ToN-IoT-v3, NF-CSE-CIC-IDS2018-v3; configs/nf_*_v3.yaml; the v2 configs are an earlier, unreported run):
+heuristic threshold sweep vs static conformal vs ACI on a
 full-flow LightGBM. No early exit here: NetFlow records only have full-flow features.
 
 Ordering: if a flow-start timestamp column exists (FLOW_START_MILLISECONDS in NetFlow v3) the split is
