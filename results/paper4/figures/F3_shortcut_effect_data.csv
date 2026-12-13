@@ -1,0 +1,17 @@
+alpha,evaluation,features,method,experiment,detection,ci_lo,ci_hi,detection_sd
+0.001,all test flows,timing at k ≤ 2,Cascade (ours),cic2017_main,0.990808,0.946579,0.996166,
+0.001,RTT-matched TCP handshakes,timing at k ≤ 2,Cascade (ours),cic2017_main,0,0,0,
+0.001,all test flows,timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_main,0.997791,,,0.00015349
+0.001,RTT-matched TCP handshakes,timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_main_guida_rtt,0.0516221,0.0490158,0.0574196,
+0.001,all test flows,no timing at k ≤ 2,Cascade (ours),cic2017_dedup_notiming_k2,0.991263,0.93888,0.996979,
+0.001,RTT-matched TCP handshakes,no timing at k ≤ 2,Cascade (ours),cic2017_dedup_notiming_k2,0,0,0,
+0.001,all test flows,no timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_dedup_notiming_k2,0.680639,,,0.00410056
+0.001,RTT-matched TCP handshakes,no timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_dedup_notiming_k2,0.0478549,0.0455557,0.0528793,
+0.01,all test flows,timing at k ≤ 2,Cascade (ours),cic2017_main,0.991478,0.952979,0.996396,
+0.01,RTT-matched TCP handshakes,timing at k ≤ 2,Cascade (ours),cic2017_main,0.992012,0.97487,0.993219,
+0.01,all test flows,timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_main,0.997968,,,5.27711e-06
+0.01,RTT-matched TCP handshakes,timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_main_guida_rtt,0.510083,0.49289,0.537772,
+0.01,all test flows,no timing at k ≤ 2,Cascade (ours),cic2017_dedup_notiming_k2,0.994216,0.976317,0.998024,
+0.01,RTT-matched TCP handshakes,no timing at k ≤ 2,Cascade (ours),cic2017_dedup_notiming_k2,0.992079,0.976932,0.993137,
+0.01,all test flows,no timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_dedup_notiming_k2,0.998029,,,0
+0.01,RTT-matched TCP handshakes,no timing at k ≤ 2,"Guida et al. RF, k = 3",cic2017_dedup_notiming_k2,0.476559,0.460187,0.500123,

@@ -1,0 +1,27 @@
+model,held_out,n_held_out,alpha,detection_held_out_lgbm_only,detection_held_out_hybrid,detection_held_out_ae_only,far_lgbm_only,far_hybrid,far_ae_only,roc_auc_held_out_vs_benign_lgbm_only,roc_auc_held_out_vs_benign_hybrid,roc_auc_held_out_vs_benign_ae_only
+cic2017_main (all-features model; LOAO not run for the main model),Botnet_ARES,959,0.001,0.824818,0.824818,0.00208551,0.00135949,0.00123841,0.00102048,0.998629,0.999105,0.994991
+cic2017_main (all-features model; LOAO not run for the main model),Botnet_ARES,959,0.01,0.992701,0.992701,0.82586,0.0115228,0.0117476,0.0108759,0.998629,0.999105,0.994991
+cic2017_main (all-features model; LOAO not run for the main model),DDoS_LOIT,18182,0.001,0.999505,0.999835,0.422011,0.00118306,0.0013076,0.00102048,0.999985,0.999983,0.996806
+cic2017_main (all-features model; LOAO not run for the main model),DDoS_LOIT,18182,0.01,1,1,0.957155,0.0115055,0.0112564,0.0108759,0.999985,0.999983,0.996806
+cic2017_main (all-features model; LOAO not run for the main model),DoS_GoldenEye,1490,0.001,0.971141,0.961074,0.000671141,0.00139754,0.00121074,0.00102048,0.999595,0.999531,0.962283
+cic2017_main (all-features model; LOAO not run for the main model),DoS_GoldenEye,1490,0.01,1,1,0.0926174,0.012986,0.0114467,0.0108759,0.999595,0.999531,0.962283
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Hulk,30097,0.001,0.817424,0.740007,0.00850583,0.000809465,0.00121766,0.00102048,0.999256,0.998257,0.932916
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Hulk,30097,0.01,0.992458,0.987241,0.029272,0.0123737,0.0110004,0.0108759,0.999256,0.998257,0.932916
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Slowhttptest,1016,0.001,0.962598,0.987205,0.418307,0.00113809,0.00103778,0.00102048,0.999565,0.999655,0.990901
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Slowhttptest,1016,0.01,1,1,0.843504,0.0124568,0.0124844,0.0108759,0.999565,0.999655,0.990901
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Slowloris,808,0.001,0.97896,0.977723,0.17698,0.00125571,0.0011969,0.00102048,0.999787,0.999803,0.987366
+cic2017_main (all-features model; LOAO not run for the main model),DoS_Slowloris,808,0.01,0.998762,0.998762,0.800743,0.0122596,0.0118894,0.0108759,0.999787,0.999803,0.987366
+cic2017_main (all-features model; LOAO not run for the main model),FTP-Patator,761,0.001,0.961892,0.956636,0,0.00113809,0.00124187,0.00102048,0.999223,0.999271,0.988878
+cic2017_main (all-features model; LOAO not run for the main model),FTP-Patator,761,0.01,0.997372,0.997372,0.60841,0.0123357,0.011457,0.0108759,0.999223,0.999271,0.988878
+cic2017_main (all-features model; LOAO not run for the main model),Heartbleed,4,0.001,0.5,1,0,0.00129722,0.00125917,0.00102048,0.998923,0.999149,0.996824
+cic2017_main (all-features model; LOAO not run for the main model),Heartbleed,4,0.01,1,1,1,0.0124014,0.0114363,0.0108759,0.998923,0.999149,0.996824
+cic2017_main (all-features model; LOAO not run for the main model),Port_Scan,30477,0.001,0.990878,0.990813,0.989992,0.00103778,0.000989346,0.00102048,0.999774,0.999907,0.999407
+cic2017_main (all-features model; LOAO not run for the main model),Port_Scan,30477,0.01,0.991502,0.999902,0.996128,0.011502,0.0115643,0.0108759,0.999774,0.999907,0.999407
+cic2017_main (all-features model; LOAO not run for the main model),SSH-Patator,561,0.001,0.0142602,0.0142602,0,0.000982427,0.000978968,0.00102048,0.99284,0.989636,0.913881
+cic2017_main (all-features model; LOAO not run for the main model),SSH-Patator,561,0.01,0.960784,0.914439,0.0249554,0.0127024,0.0119137,0.0108759,0.99284,0.989636,0.913881
+cic2017_main (all-features model; LOAO not run for the main model),Web_Brute_Force,260,0.001,1,0.969231,0,0.00127992,0.00121074,0.00102048,0.999925,0.999899,0.879811
+cic2017_main (all-features model; LOAO not run for the main model),Web_Brute_Force,260,0.01,1,1,0,0.012692,0.0116058,0.0108759,0.999925,0.999899,0.879811
+cic2017_main (all-features model; LOAO not run for the main model),Web_SQL_Injection,2,0.001,1,1,0,0.00129722,0.00124187,0.00102048,0.999872,0.999625,0.842955
+cic2017_main (all-features model; LOAO not run for the main model),Web_SQL_Injection,2,0.01,1,1,0,0.0127543,0.0110143,0.0108759,0.999872,0.999625,0.842955
+cic2017_main (all-features model; LOAO not run for the main model),Web_XSS,129,0.001,0.992248,0.984496,0,0.00126609,0.00121074,0.00102048,0.999932,0.999859,0.886353
+cic2017_main (all-features model; LOAO not run for the main model),Web_XSS,129,0.01,1,0.992248,0,0.0128234,0.0114155,0.0108759,0.999932,0.999859,0.886353

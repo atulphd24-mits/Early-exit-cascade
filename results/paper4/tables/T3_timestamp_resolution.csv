@@ -1,0 +1,27 @@
+model,experiment,flow_table,resolution,alpha,n_seeds,detection,far_over_alpha,decided_by_packet_2_attack,decided_by_packet_3_attack,episode_detection,quotable
+main (no timing at k <= 2),cic2017_dedup_notiming_k2,"current (dedup, RST 10 us)",full (1 us),0.001,5,0.991263,1.45012,0.0659028,0.679223,0.873684,yes
+main (no timing at k <= 2),cic2017_dedup_notiming_k2,"current (dedup, RST 10 us)",full (1 us),0.01,5,0.994216,1.12087,0.435185,0.998107,0.873684,yes
+main (no timing at k <= 2),cic2017_dedup_q1ms_notiming_k2,"current (dedup, RST 10 us)",1 ms,0.001,5,0.985795,1.49163,0.0647771,0.517084,0.873684,yes
+main (no timing at k <= 2),cic2017_dedup_q1ms_notiming_k2,"current (dedup, RST 10 us)",1 ms,0.01,5,0.991964,1.0514,0.414292,0.851892,0.873684,yes
+all features (ablation),cic2017_main,"current (dedup, RST 10 us)",full (1 us),0.001,5,0.990808,1.29238,0.447105,0.991084,0.873684,yes
+all features (ablation),cic2017_main,"current (dedup, RST 10 us)",full (1 us),0.01,5,0.991478,1.00754,0.833396,0.998103,0.873684,yes
+main (no timing at k <= 2),-,-,10 ms,0.001,,,,,,,NOT RUN for the main model
+main (no timing at k <= 2),-,-,10 ms,0.01,,,,,,,NOT RUN for the main model
+main (no timing at k <= 2),-,-,100 ms,0.001,,,,,,,NOT RUN for the main model
+main (no timing at k <= 2),-,-,100 ms,0.01,,,,,,,NOT RUN for the main model
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),full (1 us),0.001,5,0.990843,1.2135,0.936993,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),full (1 us),0.001,5,0.985925,0.202711,0.571583,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),full (1 us),0.01,5,0.994525,1.03978,0.99811,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),full (1 us),0.01,5,0.990662,0.102324,0.923539,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),100 ms,0.001,5,0.839976,0.941605,0.0367427,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),100 ms,0.001,5,0.705312,0.373598,0.0300286,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),100 ms,0.01,5,0.987228,1.02546,0.156722,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),100 ms,0.01,5,0.985698,0.461462,0.0735563,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),10 ms,0.001,5,0.986465,1.18513,0.868456,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),10 ms,0.001,5,0.979152,0.206171,0.417067,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),10 ms,0.01,5,0.994218,1.01715,0.998112,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),10 ms,0.01,5,0.984592,0.0821915,0.694062,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),1 ms,0.001,5,0.9887,1.20105,0.819583,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),1 ms,0.001,5,0.983445,0.208246,0.416973,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),1 ms,0.01,5,0.993958,1.02428,0.998119,,,no (reference for the shape of the curve only)
+all features (ablation),superseded_captured,SUPERSEDED captured table (mirror duplicates),1 ms,0.01,5,0.98794,0.0968587,0.693947,,,no (reference for the shape of the curve only)
