@@ -428,8 +428,8 @@ def f1_detection_vs_far():
     fig, axes = plt.subplots(1, 2, figsize=(W2, 6.0 * CM), sharey=True)
     for ax, (ds, p) in zip(axes, (("CIC-IDS2017", cic), ("CIC-IoT-2023", iot))):
         _line(ax, p["far"], p["cascade"], "cascade", "Cascade (ours)", me=3)
-        _line(ax, p["far"], p["guida3"], "guida3", "Guida et al. RF, k = 3", me=3)
-        _line(ax, p["far"], p["guida_val"], "guida_val", "Guida et al. RF, k chosen on validation", me=3)
+        _line(ax, p["far"], p["guida3"], "guida3", "Fixed-k RF, k = 3", me=3)
+        _line(ax, p["far"], p["guida_val"], "guida_val", "Fixed-k RF, k chosen on validation", me=3)
         st = STYLE["full_flow"]
         ax.plot(p["ff_far"], p["ff_det"], color=st["color"], marker=st["marker"], ls=st["ls"] if len(p["ff_far"]) > 1
                 else "none", markersize=4.5, label="Full-flow LightGBM")
@@ -474,7 +474,7 @@ def f2_ttd_cdf():
                  for v, yy in zip(t, y)]
     bv = _rd(f"m8_summary_{MAIN}/block_bootstrap_values.csv")
     bv = bv[bv["metric"] == "episode_ttd_median_s"]
-    pick = [("guida3", "Guida k=3", 0.001, "Guida et al. RF, k = 3", 0.5),
+    pick = [("guida3", "Guida k=3", 0.001, "Fixed-k RF, k = 3", 0.5),
             ("full_flow", "full_flow_lgbm", 0.001, "Full-flow LightGBM", 0.55),
             ("triage", "TRIAGE delta=0.01, analyst 2%", None, "TRIAGE (δ = 0.01, analyst 2%)", 0.45)]
     for key, meth, a, lab, yy in pick:
@@ -551,7 +551,8 @@ def f3_shortcut():
                     ax.bar(xi, 1.0, 0.34, color="none", edgecolor=plots.GRID, lw=0.6, hatch="////")
                     continue
                 ax.bar(xi, r["detection"], 0.34, color=st["color"], edgecolor="white", lw=0.8,
-                       hatch=None if key == "cascade" else "////", label=meth if i == 0 else None)
+                       hatch=None if key == "cascade" else "////",
+                       label=meth.replace("Guida et al. RF", "Fixed-k RF") if i == 0 else None)
                 if not np.isnan(r.get("ci_lo", np.nan)):
                     ax.errorbar(xi, r["detection"], yerr=[[r["detection"] - r["ci_lo"]], [r["ci_hi"] - r["detection"]]],
                                 color=INK, lw=0.7, capsize=1.5)
