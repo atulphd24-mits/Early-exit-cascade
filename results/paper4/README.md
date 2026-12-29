@@ -1,6 +1,6 @@
 # results/paper4: tables and figures for Paper 4 (Computer Networks)
 
-`scripts/paper4_package.py` builds everything here from saved results; there was no training and no model inference. The commit is given in `results/MANIFEST.md` and in the archive name.
+`scripts/paper4_package.py` builds everything here except T11 and T12 (see their entries) from saved results; there was no training and no model inference. The commit is given in `results/MANIFEST.md` and in the archive name.
 
 - **Main model:** `cic2017_dedup_notiming_k2`, with no timing features at k ≤ 2.
 - **Stage 2:** LightGBM only (`stage2.score: lgbm`). The saved models were re-evaluated on 2026-12-09; nothing was retrained.
@@ -8,6 +8,10 @@
 - **NetFlow:** all NetFlow results are NetFlow v3.
 - **Rows from another model** name it in their `model` column.
 - **CIs and seeds:** unless a column says otherwise, values are means over 5 seeds (42, 1, 2, 3, 4). CIs are 95% bootstrap intervals.
+- **Alert and incident counts per 24 h:** columns ending `per_24h_active` divide by **active test time**: 1-minute bins holding a test flow start, the same definition on both datasets (T1 `duration_h_active`: 8.42 h for CIC-IDS2017, 21.8 h for CIC-IoT-2023). They are the counts to quote.
+  - CIC-IDS2017 `per_capture_day` columns divide by 5 capture days, although the test blocks hold only 8.42 h of traffic. Per 24 h active = per capture day × 5 ÷ 8.42 × 24 (× 14.26). Per-day rows use that day's active test hours (Mon 1.72, Tue 1.63, Wed 2.08, Thu 0.65, Fri 2.33 h).
+  - CIC-IoT-2023 `per_24h_span` columns divide by the test span, first start to last end per capture (51.9 h in total; Benign_Final 6.99 h; background 44.9 h). The active hours are 21.8 h, 7.02 h and 14.8 h.
+  - The per-24 h CIs are the saved bootstrap CIs rescaled with the test hours **treated as fixed**; the bootstrap was not re-run.
 
 `METHOD_DETAILS.md` answers part A: label release, duplicate-frame key, features, hyperparameters, calibration and ACI settings, and versions.
 
@@ -16,14 +20,14 @@
 **T0a. `T0a_headline_cic2017.csv`: CIC-IDS2017 headline table**
 
 - **Rows:** cascade with static CRC (headline); ACI corrected + skip guard (300 s and 3,600 s triage delays); rolling and weighted CRC (upper bound); union bound; full-flow LightGBM; Guida et al. (k = 3, both validation rules, oracle k); TRIAGE; heuristic cascade. α = 0.1% and 1%.
-- **Columns:** detection, FAR, FAR ÷ α, worst-day FAR ÷ α, false alerts per day, episode detection, median episode time to detect in **ms**, and mean packets.
+- **Columns:** detection, FAR, FAR ÷ α, worst-day FAR ÷ α, false alerts per capture day and per 24 h of active test time, episode detection, median episode time to detect in **ms**, and mean packets.
 - **CIs:** 95% block bootstrap over 19 attack episodes × 26 one-hour benign blocks, 2,000 draws.
 - **ACI rows:** seed mean with standard deviation, no bootstrap. `online_far.py` reports FAR and detection only, so the episode columns are empty for these rows.
 
 **T0b. `T0b_headline_ciciot2023.csv`: CIC-IoT-2023 headline table**
 
 - **Rows:** static pooled CRC (headline), rolling CRC (upper bound), and the Guida variants.
-- **Columns:** detection; FAR ÷ α on Benign_Final, on attack-capture background, and overall; false alerts per day; episode detection; median packets; share decided by packet 2 and 3; episode time to detect in ms.
+- **Columns:** detection; FAR ÷ α on Benign_Final, on attack-capture background, and overall; false alerts per 24 h of test span and per 24 h of active test time (each overall, Benign_Final and background); episode detection; median packets; share decided by packet 2 and 3; episode time to detect in ms.
 - **CIs:** bootstrap over (capture, file, 10-minute block) units.
 
 **T1. `T1_dataset_statistics.csv`: dataset statistics per split**
@@ -57,7 +61,7 @@
 
 **T6. `T6_heuristic_threshold_sweep.csv`: heuristic threshold sweep**
 
-- **Metrics:** realised FAR per test day and overall for each threshold h, with the static-CRC cascade at α = 0.1% and 1% as reference rows.
+- **Metrics:** realised FAR and false alerts (per capture day and per 24 h of active test time) per test day and overall for each threshold h, with the static-CRC cascade at α = 0.1% and 1% as reference rows.
 - **Model:** main model.
 
 **T7. `T7_provisional_dismissal.csv`: provisional dismissal vs final dismissal**
@@ -77,6 +81,24 @@
 
 - **Columns:** packets captured, kept and removed per family, and flows losing packets.
 
+**T10. `T10_m6_incident_load.csv`: alert correlation (M6), static CRC**
+
+- **Rows:** every α (0.1% to 5%), correlation window and key, (source, destination) and (source, destination, type).
+- **Columns:** detection; false alerts, false incidents and attack incidents per capture day and per 24 h of active test time (seed mean and SD); alert reduction; median incidents per episode.
+- **Model:** main model.
+
+**T11. `T11_heuristic_ciciot2023.csv`: heuristic cascade on CIC-IoT-2023**
+
+- **Rows:** cut-offs h = 0.9 to 0.999 (alert at p ≥ h, dismiss at p ≤ 1 − h, Stage 2 at 0.5), with the static-CRC cascade at α = 0.1% and 1% as reference rows.
+- **Metrics:** detection and FAR with 95% block-bootstrap CIs (units as in T0b), FAR on Benign_Final and on background, false alerts per 24 h of active test time, episode detection, and the detection of static CRC at the same observed FAR.
+- **Scripts:** `scripts/heuristic_ciciot.py`, then `scripts/heuristic_ciciot_aggregate.py`. Saved models, no training.
+
+**T12. `T12_rttnorm_ablation.csv`: timing ablation on CIC-IDS2017**
+
+- **Models:** raw timing at every k; no timing at k ≤ 2 (main); no timing at k ≤ 2 and timing in units of the flow's RTT from k = 3.
+- **Evaluations:** all flows; attack and benign flows reweighted to the same handshake RTT mix without recalibration; RTT-matched and recalibrated (static CRC abstains there at α = 0.1%, see T2).
+- **Settings:** static CRC, Stage 2 = LightGBM only, 5 seeds. **Script:** `scripts/rttnorm_eval.py`.
+
 ## Figures (`figures/`)
 
 Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG preview and a `_data.csv` holding the plotted numbers.
@@ -88,11 +110,19 @@ Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG previe
 | Entity | Colour | Marker | Line |
 |---|---|---|---|
 | Cascade / ACI (ours) | blue | circle | solid |
-| Guida et al. RF, k = 3 | orange | square | dashed |
-| Guida et al. RF, k chosen on validation | green | triangle | dash-dot |
+| Guida et al. RF, k = 3 (legend: "Fixed-k RF, k = 3") | orange | square | dashed |
+| Guida et al. RF, k chosen on validation (legend: "Fixed-k RF, k chosen on validation") | green | triangle | dash-dot |
 | Full-flow LightGBM | yellow | diamond | dotted |
 | TRIAGE | pink | inverted triangle | — |
 | Static conformal | pink | inverted triangle | dashed |
+
+- **Panel letters:** multi-panel figures label their panels (a), (b) in the panel title (F1, F2).
+- **Legend names:** the figures call Guida et al.'s fixed-k random forest "Fixed-k RF"; tables and data CSVs keep the "Guida" method names.
+
+**F0. `F0_decision_flow` (full width): Fig. 1, per-packet decision flow**
+
+- **Content:** packet k arrives → Stage 1 scores the first k packets → prediction set. {attack} alerts; {benign} is a final dismissal; {benign, attack} waits for the next packet until k = K_max, then Stage 2 (full-flow model) decides attack (alert) or benign (dismiss). Alerts are grouped into incidents by (source, destination) in a 300 s window, the window the M6 results are reported for.
+- **Data:** a diagram, so there is no `_data.csv`.
 
 **F1. `F1_detection_vs_observed_far` (full width): detection vs observed FAR**
 
@@ -107,8 +137,10 @@ Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG previe
 
 **F2. `F2_episode_ttd_cdf` (single column): episode time to detect, CIC-IDS2017, α = 0.1%**
 
-- **Cascade:** the per-episode CDF with static CRC, 19 episodes × 5 seeds.
-- **Other methods:** Guida k = 3, full-flow and TRIAGE are shown as median episode TTD with the 95% block-bootstrap CI. Their per-episode TTDs were not saved.
+- **(a) Cascade, all episodes:** the per-episode CDF with static CRC, 19 episodes × 5 seeds pooled. The curve levels off at the share of episodes detected (0.87), not at 1.
+- **(b) Median over detected episodes, 95% CI:** one row each for the cascade, Guida k = 3, full-flow LightGBM and TRIAGE (δ = 0.01): median episode TTD with the 95% block-bootstrap CI. The baselines' per-episode TTDs were not saved, so they have no CDF; they are in their own panel so that no marker height reads as a share of episodes.
+- **Row labels:** each row also gives the method's episode detection, read from T0a (`episode_detection`), so the figure and the table cannot disagree.
+- **Data CSV:** the "bootstrap median" rows have no `cdf` value (the earlier 0.5 was only a plotting height).
 
 **F3. `F3_shortcut_effect` (single column): detection with vs without timing features at k ≤ 2**
 
@@ -126,5 +158,5 @@ Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG previe
 **F5. `F5_throughput_vs_cores` (single column): throughput vs workers**
 
 - **Axes:** throughput against 1, 4 and 12 workers, one per physical core.
-- **Reference:** an ideal linear-scaling line, with efficiency labelled.
+- **Reference:** an ideal linear-scaling line. Each point is labelled with throughput and scaling efficiency; the 1-worker label sits on one line to the right of its point, so it does not cross the lines.
 - **Run:** main model with the LightGBM-only Stage 2, sharded replay, 3 repeats, re-run on 2026-12-09.

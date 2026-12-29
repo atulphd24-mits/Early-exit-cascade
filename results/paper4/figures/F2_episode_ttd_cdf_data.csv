@@ -82,7 +82,7 @@ cascade crc,0.001,1079.44,0.842105,per-episode,,
 cascade crc,0.001,5000.61,0.852632,per-episode,,
 cascade crc,0.001,5000.61,0.863158,per-episode,,
 cascade crc,0.001,5000.61,0.873684,per-episode,,
-Guida k=3,0.001,0.935,0.5,bootstrap median,0.835037,119.87
-full_flow_lgbm,0.001,10132.8,0.5,bootstrap median,6033.05,11049.8
-"TRIAGE delta=0.01, analyst 2%",,9753.24,0.5,bootstrap median,5000.61,11418.4
-cascade crc,0.001,0.9214,0.5,bootstrap median,0.8072,24.6628
+cascade crc,0.001,0.9214,,bootstrap median,0.8072,24.6628
+Guida k=3,0.001,0.935,,bootstrap median,0.835037,119.87
+full_flow_lgbm,0.001,10132.8,,bootstrap median,6033.05,11049.8
+"TRIAGE delta=0.01, analyst 2%",,9753.24,,bootstrap median,5000.61,11418.4

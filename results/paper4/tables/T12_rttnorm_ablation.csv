@@ -1,0 +1,19 @@
+experiment,timing,variant,alpha,detection,detection_ci_lo,detection_ci_hi,far_over_alpha,episode_detection,decided_k_le_3_attack,n_seeds
+cic2017_dedup_notiming_k2,none at k<=2 (main),"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.001,0,0,0,0,0,0.0061678,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.001,0,0,0,0,0,0.00589569,5
+cic2017_main,raw timing at every k,"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.001,0,0,0,0,0,0.006452,5
+cic2017_dedup_notiming_k2,none at k<=2 (main),"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.01,0.992079,0.976932,0.993137,0.37482,1,0.652753,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.01,0.989231,0.951286,0.992057,0.797693,0.9875,0.600955,5
+cic2017_main,raw timing at every k,"TCP handshakes, RTT-matched (CEM), recalibrated on matched benign",0.01,0.992012,0.97487,0.993219,0.384431,1,0.738576,5
+cic2017_dedup_notiming_k2,none at k<=2 (main),all flows,0.001,0.991263,0.93888,0.996979,1.45012,0.873684,0.679223,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,all flows,0.001,0.986671,0.899675,0.996798,1.48263,0.873684,0.613473,5
+cic2017_main,raw timing at every k,all flows,0.001,0.990808,0.946579,0.996166,1.29238,0.873684,0.991084,5
+cic2017_dedup_notiming_k2,none at k<=2 (main),all flows,0.01,0.994216,0.976317,0.998024,1.12087,0.873684,0.998107,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,all flows,0.01,0.994194,0.976184,0.997989,1.08939,0.873684,0.991964,5
+cic2017_main,raw timing at every k,all flows,0.01,0.991478,0.952979,0.996396,1.00754,0.873684,0.998103,5
+cic2017_dedup_notiming_k2,none at k<=2 (main),matched on SYN->SYN-ACK RTT (TCP handshakes),0.001,0.998129,,,8.99614,1,0.998739,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,matched on SYN->SYN-ACK RTT (TCP handshakes),0.001,0.997427,,,47.4516,0.883333,0.870478,5
+cic2017_main,raw timing at every k,matched on SYN->SYN-ACK RTT (TCP handshakes),0.001,0.995865,,,80.5869,1,0.998969,5
+cic2017_dedup_notiming_k2,none at k<=2 (main),matched on SYN->SYN-ACK RTT (TCP handshakes),0.01,0.998334,,,7.73346,1,1,5
+cic2017_dedup_rttnorm,none at k<=2; RTT units from k=3,matched on SYN->SYN-ACK RTT (TCP handshakes),0.01,0.998416,,,19.4992,1,0.99765,5
+cic2017_main,raw timing at every k,matched on SYN->SYN-ACK RTT (TCP handshakes),0.01,0.996033,,,61.9675,1,1,5

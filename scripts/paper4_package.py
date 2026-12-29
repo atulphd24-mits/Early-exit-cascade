@@ -48,6 +48,7 @@ INK, INK_2 = plots.INK, plots.INK_2
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "Arial", "DejaVu Sans"],
                      "font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "xtick.labelsize": 7,
                      "ytick.labelsize": 7, "legend.fontsize": 6.8, "lines.linewidth": 1.2, "lines.markersize": 3.5,
+                     "mathtext.fontset": "custom", "mathtext.rm": "Liberation Sans", "mathtext.it": "Liberation Sans:italic",
                      "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.bbox": "tight", "savefig.pad_inches": 0.02})
 
 
@@ -70,6 +71,49 @@ def _save(fig, name, data=None):
 
 def _rd(path):
     return pd.read_csv(os.path.join(R, path))
+
+
+# ------------------------------------------------------------------------------------------------ test time
+# Saved per-day counts divide by capture days (CIC-IDS2017: 5) or by the test span (CIC-IoT-2023: first start ->
+# last end per capture, 51.9 h). Paper 4 normalises both to 24 h of ACTIVE test traffic: 1-minute bins holding a
+# test flow start (as T1 duration_h_active). Saved bootstrap CIs are rescaled with these hours held fixed.
+CIC_FLOWS = "data/processed/cic2017_g5_dd100r10/flows_labelled.parquet"
+IOT_FLOWS = "data/processed/ciciot2023_g5/flows_labelled.parquet"
+CAPTURE_DAYS = 5
+_HOURS = {}
+
+
+def _test_split(path, cols):
+    d = pd.read_parquet(path, columns=["split", "ambiguous", "first_ts_us"] + cols)
+    return d[~d["ambiguous"].to_numpy() & (d["split"] == "test").to_numpy()]
+
+
+def test_hours():
+    """CIC-IDS2017: active test hours, total and per capture day (M7 day labels); CIC-IoT-2023: active and span hours
+    for all test traffic, Benign_Final and the attack-capture background."""
+    if _HOURS:
+        return _HOURS
+    d = _test_split(CIC_FLOWS, [])
+    day = pd.to_datetime(d["first_ts_us"] - 4 * 3600 * 10**6, unit="us").dt.strftime("%m-%d %a")
+    per_day = (d["first_ts_us"] // 60_000_000).groupby(day.to_numpy()).nunique() / 60
+    _HOURS["cic_active_h"], _HOURS["cic_active_h_day"] = per_day.sum(), per_day.to_dict()
+    d = _test_split(IOT_FLOWS, ["capture", "last_ts_us"])
+    bf = (d["capture"] == "Benign_Final").to_numpy()
+    for sub, m in (("all", np.ones(len(d), bool)), ("benign_final", bf), ("background", ~bf)):
+        x = d[m]
+        sp = x.groupby("capture").agg(a=("first_ts_us", "min"), b=("last_ts_us", "max"))
+        _HOURS[f"iot_span_h_{sub}"] = (sp["b"] - sp["a"]).sum() / 3.6e9
+        _HOURS[f"iot_active_h_{sub}"] = x.groupby("capture")["first_ts_us"].apply(
+            lambda t: (t // 60_000_000).nunique()).sum() / 60
+    return _HOURS
+
+
+def cic_per_24h(per_capture_day, day="all"):
+    """Per capture day (count / 5, or that day's count) -> per 24 h of active test traffic."""
+    h = test_hours()
+    hours = h["cic_active_h"] if day == "all" else h["cic_active_h_day"][day]
+    days = CAPTURE_DAYS if day == "all" else 1
+    return per_capture_day * days / hours * 24
 
 
 
@@ -135,7 +179,20 @@ def t0_headline_cic2017():
         "false_alerts_per_day_lo", "false_alerts_per_day_hi", "episode_detection", "episode_detection_lo",
         "episode_detection_hi", "episode_ttd_median_ms", "episode_ttd_median_ms_lo", "episode_ttd_median_ms_hi",
         "packets_mean", "precision", "f1", "mcc") if c in out]
-    _csv(out[keep], "T0a_headline_cic2017.csv")
+    out = out[keep]
+    for sfx in ("", "_lo", "_hi"):
+        c = "false_alerts_per_day" + sfx
+        if c in out:
+            out = out.rename(columns={c: "false_alerts_per_capture_day" + sfx})
+            i = out.columns.get_loc("false_alerts_per_capture_day" + sfx)
+            out.insert(i + 1, "false_alerts_per_24h_active" + sfx, cic_per_24h(out["false_alerts_per_capture_day" + sfx]))
+    first = [c for c in out.columns if c.startswith("false_alerts_per_capture_day")]
+    rest = [c for c in out.columns if c.startswith("false_alerts_per_24h_active")]
+    cols = list(out.columns)
+    i = cols.index(first[0])
+    cols = [c for c in cols if c not in first + rest]
+    out = out[cols[:i] + first + rest + cols[i:]]
+    _csv(out, "T0a_headline_cic2017.csv")
 
 
 def t0_headline_ciciot():
@@ -149,6 +206,17 @@ def t0_headline_ciciot():
     m["variant"] = m["variant"].replace({"cascade, static pooled CRC": "Cascade, static pooled CRC (headline)",
                                          f"cascade, rolling CRC (chained), {UB}": f"Cascade, rolling CRC (chained): {UB}"})
     m.insert(0, "model", "ciciot2023, Stage 2 = LightGBM only")
+    # saved counts are per 24 h of test SPAN (first start -> last end per capture); add per 24 h of ACTIVE test time
+    h = test_hours()
+    for sub in ("all", "benign_final", "background"):
+        for sfx in ("", "_lo", "_hi", "_seed_sd"):
+            old_c = f"false_alerts_per_day_{sub}{sfx}"
+            if old_c not in m:
+                continue
+            span_c, act_c = f"false_alerts_per_24h_span_{sub}{sfx}", f"false_alerts_per_24h_active_{sub}{sfx}"
+            m = m.rename(columns={old_c: span_c})
+            m.insert(m.columns.get_loc(span_c) + 1, act_c,
+                     m[span_c] * h[f"iot_span_h_{sub}"] / h[f"iot_active_h_{sub}"])
     _csv(m, "T0b_headline_ciciot2023.csv")
 
 # ------------------------------------------------------------------------------------------------ tables
@@ -309,9 +377,13 @@ def t6_heuristic():
                                                             "detection_mean": "detection"})
     r.insert(0, "model", MAIN)
     out = pd.concat([out, r[out.columns]])
+    out = out.rename(columns={"false_alerts": "false_alerts_per_capture_day"})
+    out.insert(out.columns.get_loc("false_alerts_per_capture_day") + 1, "false_alerts_per_24h_active",
+               [cic_per_24h(v, d) for v, d in zip(out["false_alerts_per_capture_day"], out["day"])])
     out["note"] = ("heuristic cascade: alert if Stage 1 p >= h, dismiss if p <= 1 - h, Stage 2 at 0.5; realised FAR "
-                   "on that day's test benign flows; false_alerts = count on that day's test block (row 'all' = per "
-                   "test day, 5 days)")
+                   "on that day's test benign flows; false_alerts_per_capture_day = count on that day's test block "
+                   "(row 'all' = count / 5 capture days); false_alerts_per_24h_active = count / active test hours "
+                   "(that day's, or 8.42 h for 'all') x 24")
     _csv(out, "T6_heuristic_threshold_sweep.csv")
 
 
@@ -387,6 +459,28 @@ def t9_family_loss():
     _csv(out, "T9_dedup_packet_loss_per_family.csv")
 
 
+def t10_m6_incidents():
+    """M6 alert correlation, static CRC (headline), every window and alpha: alert / incident load per capture day
+    and per 24 h of active test traffic (seed mean, sd over 5 seeds)."""
+    a = _rd(f"m6_summary_{MAIN}/correlation.obj1.csv")
+    b = _rd(f"m6_summary_{MAIN}/correlation.shared.csv")
+    k = ["method", "alpha", "key", "window_s"]
+    a, b = a[a["method"] == "crc"], b[b["method"] == "crc"]
+    m = a[k + ["n_seeds", "operating_point", "detection_mean", "false_alerts_per_day_mean", "false_alerts_per_day_std",
+               "false_incidents_per_day_mean", "false_incidents_per_day_std"]].merge(
+        b[k + ["alert_reduction_ratio_mean", "alert_reduction_ratio_std", "attack_incidents_per_day_mean",
+               "attack_incidents_per_day_std", "incidents_per_episode_median_mean"]], on=k)
+    for c in ("false_alerts", "false_incidents", "attack_incidents"):
+        for st in ("mean", "std"):
+            m = m.rename(columns={f"{c}_per_day_{st}": f"{c}_per_capture_day_{st}"})
+            m[f"{c}_per_24h_active_{st}"] = cic_per_24h(m[f"{c}_per_capture_day_{st}"])
+    m = m.replace({"method": {"crc": "static CRC (headline)"}})
+    m.insert(0, "model", f"{MAIN}, Stage 2 = LightGBM only")
+    m["note"] = ("per capture day = count / 5 capture days; per 24 h active = count / 8.42 h of active test traffic "
+                 "x 24 (1-minute bins holding a test flow start)")
+    _csv(m.sort_values(["window_s", "key", "alpha"]), "T10_m6_incident_load.csv")
+
+
 # ------------------------------------------------------------------------------------------------ figures
 def _crossings(far, a, b):
     f = np.log10(np.clip(far, 1e-7, None))
@@ -401,8 +495,66 @@ def _line(ax, x, y, key, label, **kw):
             **kw)
 
 
+def f0_decision_flow():
+    """Fig. 1: per-packet decision flow. The incident window is the 300 s one the results are reported for."""
+    fig, ax = plt.subplots(figsize=(W2, 8.4 * CM))
+    ax.set_xlim(12, 756)
+    ax.set_ylim(384, 54)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    edge, blue = "#8a8983", STYLE["cascade"]["color"]
+
+    def box(x, y, head, sub=None, main=False):
+        ax.add_patch(plt.matplotlib.patches.FancyBboxPatch(
+            (x - 78, y - 24), 156, 48, boxstyle="round,pad=0,rounding_size=7", lw=1.4 if main else 0.9,
+            fc="#e4eefa" if main else "white", ec=blue if main else edge))
+        ax.text(x, y - 8 if sub else y, head, ha="center", va="center", fontsize=8, color=INK, fontweight="bold")
+        if sub:
+            ax.text(x, y + 10, sub, ha="center", va="center", fontsize=7, color=INK_2)
+
+    def dia(x, y, text):
+        ax.add_patch(plt.Polygon([(x - 66, y), (x, y - 36), (x + 66, y), (x, y + 36)], fc="white", ec=edge, lw=0.9))
+        ax.text(x, y, text, ha="center", va="center", fontsize=8, color=INK)
+
+    def arrow(*pts):
+        if len(pts) > 2:
+            ax.plot(*zip(*pts[:-1]), color=edge, lw=0.9, marker=None, ls="-", solid_joinstyle="miter")
+        ax.annotate("", pts[-1], pts[-2], arrowprops=dict(arrowstyle="-|>", color=edge, lw=0.9, shrinkA=0, shrinkB=0,
+                                                         mutation_scale=7))
+
+    def lab(x, y, text, ha="center"):
+        ax.text(x, y, text, ha=ha, va="center", fontsize=7, color=INK_2)
+
+    box(100, 220, "Packet k arrives")
+    box(282, 220, "Stage 1", "scores first k packets")
+    dia(450, 220, "Prediction set")
+    dia(450, 100, "$k = K_{\\mathrm{max}}$?")
+    box(650, 100, "Stage 2", "full-flow model")
+    box(650, 220, "Alert", main=True)
+    box(450, 320, "Dismiss", "final")
+    box(650, 320, "Incident", "same src, dst; 300 s window")
+    arrow((178, 220), (204, 220))
+    arrow((360, 220), (384, 220))
+    arrow((516, 220), (572, 220))
+    arrow((450, 256), (450, 296))
+    arrow((450, 184), (450, 136))
+    arrow((384, 100), (282, 100), (282, 196))
+    arrow((516, 100), (572, 100))
+    arrow((650, 124), (650, 196))
+    arrow((650, 244), (650, 296))
+    arrow((728, 100), (744, 100), (744, 370), (450, 370), (450, 344))
+    lab(333, 90, "no: wait for next packet")
+    lab(543, 90, "yes")
+    lab(458, 160, "{benign, attack}", "left")
+    lab(543, 210, "{attack}")
+    lab(458, 276, "{benign}", "left")
+    lab(642, 160, "attack", "right")
+    lab(600, 361, "benign")
+    fig.subplots_adjust(0, 0, 1, 1)
+    _save(fig, "F0_decision_flow")
+
+
 def f1_detection_vs_far():
-    rows = []
     # CIC-IDS2017: seed-mean matched observed-FAR curve (static CRC), full-flow LightGBM from M7 at its alphas
     m = _rd("external_baselines/matched_observed_far.csv")
     m = m[m["method"] == "crc"]
@@ -414,7 +566,7 @@ def f1_detection_vs_far():
     cic = {"far": g["cascade_far"].to_numpy(), "cascade": g["cascade_detection"].to_numpy(),
            "guida3": g["Guida k=3: detection"].to_numpy(), "guida_val": g[val].to_numpy(),
            "ff_far": ff["fpr_mean"].to_numpy(), "ff_det": ff["detection_mean"].to_numpy(),
-           "title": "CIC-IDS2017 (static CRC)"}
+           "title": "(a) CIC-IDS2017 (static CRC)"}
     # CIC-IoT-2023: static pooled CRC; full-flow = Stage 2 LightGBM on all test flows (one alpha = 0.5%)
     c = _rd("ciciot2023/report/matched_far_curve.csv")
     c = c[c["cascade"] == "cascade, static pooled CRC"].sort_values("cascade_far")
@@ -424,7 +576,12 @@ def f1_detection_vs_far():
            "guida3": c["Guida k=3: detection"].to_numpy(),
            "guida_val": c["Guida, k on validation (max detection): detection"].to_numpy(),
            "ff_far": np.array([s2["far"].mean()]), "ff_det": np.array([s2["detection_rate"].mean()]),
-           "title": "CIC-IoT-2023 (static pooled CRC)"}
+           "title": "(b) CIC-IoT-2023 (static pooled CRC)"}
+    _draw_f1(cic, iot)
+
+
+def _draw_f1(cic, iot):
+    rows = []
     fig, axes = plt.subplots(1, 2, figsize=(W2, 6.0 * CM), sharey=True)
     for ax, (ds, p) in zip(axes, (("CIC-IDS2017", cic), ("CIC-IoT-2023", iot))):
         _line(ax, p["far"], p["cascade"], "cascade", "Cascade (ours)", me=3)
@@ -456,50 +613,56 @@ def f1_detection_vs_far():
 
 
 def f2_ttd_cdf():
-    """Per-episode TTD CDF, cascade (static CRC, alpha = 0.1%), five seeds pooled. Per-episode TTDs of Guida,
-    full-flow and TRIAGE are not saved (only their bootstrap median + CI): drawn as median markers with 95% CI."""
+    """(a) Per-episode TTD CDF of the cascade (static CRC, alpha = 0.1%, five seeds pooled). (b) Median TTD over the
+    detected episodes with 95% block-bootstrap CI, one row per method. Per-episode TTDs of the baselines are not saved,
+    so they have no CDF; they get their own panel because a height in panel (a) would read as a share of episodes."""
     eps = pd.concat([pd.read_csv(p).assign(seed=p.split("/")[-3]) for p in
                      sorted(glob.glob(os.path.join(R, MAIN, "seed*/m5/episodes.csv")))])
-    rows = []
-    fig, ax = plt.subplots(figsize=(W1, 7.0 * CM))
-    for a in (0.001,):
-        e = eps[(eps["method"] == "crc") & np.isclose(eps["alpha"], a)]
-        n = len(e)
-        t = np.sort(e["ttd_s"].dropna().to_numpy() * 1e3)
-        y = np.arange(1, len(t) + 1) / n
-        st = STYLE["cascade"]
-        ax.step(np.r_[t[0], t], np.r_[0, y], where="post", color=st["color"], ls=st["ls"], lw=1.3,
-                label="Cascade (ours), per episode")
-        rows += [{"method": "cascade crc", "alpha": a, "ttd_ms": v, "cdf": yy, "kind": "per-episode"}
-                 for v, yy in zip(t, y)]
+    e = eps[(eps["method"] == "crc") & np.isclose(eps["alpha"], 0.001)]
+    t = np.sort(e["ttd_s"].dropna().to_numpy() * 1e3)
+    rows = [{"method": "cascade crc", "alpha": 0.001, "ttd_ms": v, "cdf": (k + 1) / len(e), "kind": "per-episode"}
+            for k, v in enumerate(t)]
     bv = _rd(f"m8_summary_{MAIN}/block_bootstrap_values.csv")
-    bv = bv[bv["metric"] == "episode_ttd_median_s"]
-    pick = [("guida3", "Guida k=3", 0.001, "Fixed-k RF, k = 3", 0.5),
-            ("full_flow", "full_flow_lgbm", 0.001, "Full-flow LightGBM", 0.55),
-            ("triage", "TRIAGE delta=0.01, analyst 2%", None, "TRIAGE (δ = 0.01, analyst 2%)", 0.45)]
-    for key, meth, a, lab, yy in pick:
+    for meth, a in (("cascade crc", 0.001), ("Guida k=3", 0.001), ("full_flow_lgbm", 0.001),
+                    ("TRIAGE delta=0.01, analyst 2%", None)):
         r = bv[bv["method"] == meth]
         r = r[np.isclose(r["alpha"], a)] if a is not None else r
-        if r.empty:
-            continue
-        r = r.iloc[0]
-        st = STYLE[key]
-        v, lo, hi = r["value"] * 1e3, r["ci95_low"] * 1e3, r["ci95_high"] * 1e3
-        ax.errorbar([v], [yy], xerr=[[v - lo], [hi - v]], color=st["color"], marker=st["marker"], ls="none",
-                    capsize=2, markersize=4, label=f"{lab}, median [95% CI]")
-        rows.append({"method": meth, "alpha": a, "ttd_ms": v, "cdf": 0.5, "kind": "bootstrap median",
-                     "ci_lo_ms": lo, "ci_hi_ms": hi})
-    c = bv[(bv["method"] == "cascade crc") & np.isclose(bv["alpha"], 0.001)].iloc[0]
-    rows.append({"method": "cascade crc", "alpha": 0.001, "ttd_ms": c["value"] * 1e3, "cdf": 0.5,
-                 "kind": "bootstrap median", "ci_lo_ms": c["ci95_low"] * 1e3, "ci_hi_ms": c["ci95_high"] * 1e3})
-    ax.set_xscale("log")
-    ax.set_xlabel("Episode time to detect (ms)")
-    ax.set_ylabel("Share of attack episodes detected")
+        m = r[r["metric"] == "episode_ttd_median_s"].iloc[0]
+        rows.append({"method": meth, "alpha": a, "ttd_ms": m["value"] * 1e3, "kind": "bootstrap median",
+                     "ci_lo_ms": m["ci95_low"] * 1e3, "ci_hi_ms": m["ci95_high"] * 1e3})
+    _draw_f2(pd.DataFrame(rows))
+
+
+def _draw_f2(d):
+    # share of episodes detected: from the headline table, so figure and table cannot disagree
+    t0 = pd.read_csv(os.path.join(TAB, "T0a_headline_cic2017.csv"))
+    t0 = t0[(t0["alpha"].isna()) | np.isclose(t0["alpha"], 0.001)].set_index("method")["episode_detection"]
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(W1, 8.6 * CM), sharex=True, height_ratios=(1.5, 1))
+    c = d[d["kind"] == "per-episode"].sort_values("ttd_ms")
+    st = STYLE["cascade"]
+    ax.step(np.r_[c["ttd_ms"], 2e4], np.r_[c["cdf"], c["cdf"].iloc[-1]], where="post", color=st["color"], lw=1.3)
+    ax.set_ylabel("Cumulative share\nof attack episodes")
     ax.set_ylim(0, 1.02)
-    ax.set_title("CIC-IDS2017, α = 0.1%", loc="left")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.25), fontsize=6.3, ncol=1)
-    fig.tight_layout()
-    _save(fig, "F2_episode_ttd_cdf", pd.DataFrame(rows))
+    ax.set_title("(a) Cascade, all episodes", loc="left")
+    m = d[d["kind"] == "bootstrap median"].set_index("method")
+    pick = (("cascade", "cascade crc", "Cascade, static CRC (headline)", "Cascade (ours)"),
+            ("guida3", "Guida k=3", "Guida et al. RF, k = 3", "Fixed-k RF, k = 3"),
+            ("full_flow", "full_flow_lgbm", "Full-flow LightGBM", "Full-flow LightGBM"),
+            ("triage", "TRIAGE delta=0.01, analyst 2%", "TRIAGE (delta = 0.01, analyst 2%)", "TRIAGE (δ = 0.01)"))
+    names = []
+    for y, (key, meth, tname, lab) in enumerate(pick):
+        r, st = m.loc[meth], STYLE[key]
+        bx.errorbar([r["ttd_ms"]], [y], xerr=[[r["ttd_ms"] - r["ci_lo_ms"]], [r["ci_hi_ms"] - r["ttd_ms"]]],
+                    color=st["color"], marker=st["marker"], ls="none", capsize=2, markersize=4.5)
+        names.append(f"{lab}\ndetects {t0[tname] * 100:.0f}%")
+    bx.set_yticks(range(len(pick)), names, fontsize=6.3)
+    bx.set_ylim(len(pick) - 0.5, -0.5)
+    bx.set_title("(b) Median over detected episodes, 95% CI", loc="left")
+    bx.set_xscale("log")
+    bx.set_xlim(0.03, 2e4)
+    bx.set_xlabel("Episode time to detect (ms)")
+    fig.tight_layout(h_pad=0.8)
+    _save(fig, "F2_episode_ttd_cdf", d)
 
 
 # F3 at alpha = 1%: at 0.1% the RTT-matched calibration set (1,005 benign flows, ~500 in the CRC risk set) is too
@@ -630,7 +793,10 @@ def f4_netflow_periods():
 
 
 def f5_scaling():
-    s = _rd("core_scaling/core_scaling_summary.csv").sort_values("workers")
+    _draw_f5(_rd("core_scaling/core_scaling_summary.csv").sort_values("workers"))
+
+
+def _draw_f5(s):
     w = s["workers"].to_numpy()
     thr = s["throughput_flows_per_s_mean"].to_numpy() / 1e3
     sd = s["throughput_flows_per_s_std"].to_numpy() / 1e3 if "throughput_flows_per_s_std" in s else None
@@ -640,8 +806,9 @@ def f5_scaling():
     st = STYLE["cascade"]
     ax.errorbar(w, thr, yerr=sd, color=st["color"], marker=st["marker"], ls=st["ls"], capsize=2, label="Measured")
     for x, y, e in zip(w, thr, s["scaling_efficiency_mean"] if "scaling_efficiency_mean" in s else [np.nan] * len(w)):
-        ax.annotate(f"{y:.1f}k" + (f"\n(eff. {e:.2f})" if np.isfinite(e) else ""), (x, y), xytext=(4, -10),
-                    textcoords="offset points", fontsize=6.3, color=INK)
+        ax.annotate(f"{y:.1f}k" + ((" " if x == w.min() else "\n") + f"(eff. {e:.2f})" if np.isfinite(e) else ""), (x, y),
+                    xytext=(9, -2) if x == w.min() else (4, -10), textcoords="offset points", fontsize=6.3,
+                    va="center" if x == w.min() else "baseline", color=INK)
     ax.set_xticks(w)
     ax.set_xlabel("Worker processes (one per physical core)")
     ax.set_ylabel("Throughput (thousand flows/s)")
@@ -653,8 +820,8 @@ def f5_scaling():
 
 def main():
     for f in (t0_headline_cic2017, t0_headline_ciciot, t1_dataset_stats, t2_rtt_matched, t3_timestamp_resolution, t4_netflow, t5_loao, t6_heuristic,
-              t7_provisional, t8_leakage, t9_family_loss,
-              f1_detection_vs_far, f2_ttd_cdf, f3_shortcut, f4_netflow_periods, f5_scaling):
+              t7_provisional, t8_leakage, t9_family_loss, t10_m6_incidents,
+              f0_decision_flow, f1_detection_vs_far, f2_ttd_cdf, f3_shortcut, f4_netflow_periods, f5_scaling):
         f()
 
 
