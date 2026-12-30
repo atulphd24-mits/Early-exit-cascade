@@ -1,0 +1,417 @@
+dataset,row,alpha,method,minus,metric,value,ci95_low,ci95_high
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,detection,0.991263,0.940839,0.996913
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,far_over_alpha,1.45012,0.969227,1.98696
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,precision,0.995035,0.944656,0.998048
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,f1,0.993145,0.940595,0.996812
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,mcc,0.991144,0.939307,0.995128
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,false_alerts_per_day,83.84,46.277,132.405
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,episode_detection,0.873684,0.715789,1
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,episode_ttd_median_s,0.0009214,0.0008072,0.0246628
+CIC-IDS2017,value,0.001,"Cascade, static CRC",,packets_mean,1.85836,1.66345,2.06477
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,detection,0.156376,0.0104965,0.377446
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,far_over_alpha,1.07583,0.605982,1.85688
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,precision,0.977069,0.466141,0.994213
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,f1,0.269602,0.0204122,0.546103
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,mcc,0.347735,0.0615728,0.565308
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,false_alerts_per_day,62.2,29.393,108.692
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,episode_detection,0.315789,0.105263,0.526316
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,episode_ttd_median_s,0.406631,7.54e-05,8.04211
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 2",,packets_mean,1.9947,1.99284,1.99611
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,detection,0.750693,0.391335,0.98989
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,far_over_alpha,0.945067,0.541009,1.63144
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,precision,0.995724,0.950831,0.998548
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,f1,0.856017,0.561282,0.993009
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,mcc,0.833926,0.576948,0.99107
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,false_alerts_per_day,54.64,25.677,95.33
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,episode_detection,0.852632,0.694737,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,episode_ttd_median_s,0.0009614,0.000859,0.11987
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 3",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,detection,0.767031,0.42448,0.994417
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,far_over_alpha,1.01079,0.579702,1.75145
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,precision,0.995525,0.953421,0.998465
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,f1,0.866466,0.593267,0.995017
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,mcc,0.844733,0.603197,0.993632
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,false_alerts_per_day,58.44,27.758,101.8
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,episode_detection,0.894737,0.736842,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,episode_ttd_median_s,0.150688,0.002529,5.10971
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 5",,packets_mean,3.33406,2.95921,3.70056
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,detection,0.76666,0.426325,0.991892
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,far_over_alpha,1.01148,0.587105,1.71569
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,precision,0.99552,0.95308,0.998366
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,f1,0.866226,0.595242,0.994058
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,mcc,0.844482,0.604545,0.992276
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,false_alerts_per_day,58.48,28.438,101.004
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,episode_detection,0.863158,0.705263,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,episode_ttd_median_s,4.89413,1.41944,6.29852
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k = 10",,packets_mean,5.29451,4.31152,6.29698
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,detection,0.769929,0.434311,0.992643
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha,1.04054,0.598423,1.77687
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,precision,0.995411,0.952614,0.998377
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,f1,0.868268,0.603058,0.994315
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,mcc,0.846599,0.60973,0.992659
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,false_alerts_per_day,60.16,28.96,103.402
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,episode_detection,0.884211,0.726316,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,episode_ttd_median_s,0.523738,0.0174984,3.54093
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,packets_mean,3.40677,3.00777,3.79864
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,detection,0.769662,0.432279,0.993567
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha,1.04884,0.607379,1.79578
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,precision,0.995373,0.952439,0.998373
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,f1,0.868083,0.601035,0.994645
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,mcc,0.846398,0.608375,0.993128
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,false_alerts_per_day,60.64,29.397,104.612
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,episode_detection,0.894737,0.736842,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,episode_ttd_median_s,0.132328,0.0023268,2.99678
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,packets_mean,3.08372,2.78161,3.37506
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,detection,0.77003,0.43353,0.993263
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha,1.03847,0.606804,1.76413
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,precision,0.995421,0.952756,0.998373
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,f1,0.868337,0.602373,0.994485
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,mcc,0.846672,0.609527,0.993049
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,false_alerts_per_day,60.04,29.159,103.404
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,episode_detection,0.884211,0.726316,1
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,episode_ttd_median_s,0.450142,0.0142792,3.10446
+CIC-IDS2017,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,packets_mean,3.32379,2.94974,3.69098
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,detection,0.680639,0.259871,0.967078
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,far_over_alpha,0.857202,0.570923,1.31686
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,precision,0.995723,0.960117,0.998466
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,f1,0.808564,0.411389,0.981772
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,mcc,0.786531,0.464836,0.977019
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,false_alerts_per_day,49.56,26.28,79.52
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,episode_detection,0.894737,0.736842,1
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,episode_ttd_median_s,0.000935,0.000835038,0.11987
+CIC-IDS2017,value,0.001,"Fixed-k RF, k = 3",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,detection,0.741031,0.42106,0.961819
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,far_over_alpha,1.07721,0.627413,1.86013
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,precision,0.995066,0.947386,0.99829
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,f1,0.849459,0.590055,0.977923
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,mcc,0.827065,0.600774,0.973124
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,false_alerts_per_day,62.28,29.875,109.163
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,episode_detection,0.663158,0.452632,0.852632
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,episode_ttd_median_s,3.67532,0.117241,5.32649
+CIC-IDS2017,value,0.001,"Fixed-k RF, k on validation (max detection)",,packets_mean,5.06934,4.16076,5.99515
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,detection,0.994216,0.975604,0.998069
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,far_over_alpha,1.12087,0.989004,1.33886
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,precision,0.962971,0.694848,0.984141
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,f1,0.978343,0.811874,0.989663
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,mcc,0.972072,0.81933,0.982736
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,false_alerts_per_day,648.04,419.271,915.816
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,episode_detection,0.873684,0.715789,1
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,episode_ttd_median_s,0.0008464,0.000635438,0.000992742
+CIC-IDS2017,value,0.01,"Cascade, static CRC",,packets_mean,1.82923,1.64439,2.01986
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,detection,0.432905,0.0730089,0.937281
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,far_over_alpha,1.07161,0.944437,1.28825
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,precision,0.922137,0.379008,0.973555
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,f1,0.589204,0.125633,0.946227
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,mcc,0.573215,0.147729,0.932288
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,false_alerts_per_day,619.56,404.717,871.166
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,episode_detection,0.694737,0.505263,0.873684
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,episode_ttd_median_s,0.706096,0.0004564,13.9056
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 2",,packets_mean,1.9947,1.99284,1.99611
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,detection,0.99693,0.991987,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,far_over_alpha,1.13795,0.960164,1.38776
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,precision,0.962523,0.696581,0.983981
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,f1,0.979424,0.818102,0.990309
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,mcc,0.973508,0.825563,0.984135
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,false_alerts_per_day,657.92,423.982,940.458
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,episode_detection,0.947368,0.842105,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,episode_ttd_median_s,0.000968,0.000843,0.11987
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 3",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,detection,0.998138,0.995144,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,far_over_alpha,1.13602,0.992833,1.36181
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,precision,0.962628,0.695237,0.983841
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,f1,0.980061,0.818518,0.99087
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,mcc,0.974349,0.82612,0.984829
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,false_alerts_per_day,656.8,431.698,921.295
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,episode_detection,0.915789,0.789211,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,episode_ttd_median_s,0.18429,0.004239,5.00015
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 5",,packets_mean,3.33406,2.95921,3.70056
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,detection,0.997534,0.993557,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,far_over_alpha,1.09229,0.945211,1.34957
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,precision,0.963994,0.699865,0.984598
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,f1,0.980476,0.822171,0.990913
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,mcc,0.974867,0.830001,0.984965
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,false_alerts_per_day,631.52,418.064,879.714
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,episode_detection,0.905263,0.757895,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,episode_ttd_median_s,4.49677,0.114855,5.32456
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k = 10",,packets_mean,5.29451,4.31152,6.29698
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,detection,0.99693,0.991987,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha,1.13795,0.960164,1.38776
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,precision,0.962523,0.696581,0.983981
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,f1,0.979424,0.818102,0.990309
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,mcc,0.973508,0.825563,0.984135
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,false_alerts_per_day,657.92,423.982,940.458
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,episode_detection,0.947368,0.842105,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,episode_ttd_median_s,0.000968,0.000843,0.11987
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,detection,0.99693,0.991987,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha,1.13795,0.960164,1.38776
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,precision,0.962523,0.696581,0.983981
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,f1,0.979424,0.818102,0.990309
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,mcc,0.973508,0.825563,0.984135
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,false_alerts_per_day,657.92,423.982,940.458
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,episode_detection,0.947368,0.842105,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,episode_ttd_median_s,0.000968,0.000843,0.11987
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,detection,0.998147,0.995171,0.999996
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha,1.11914,0.976273,1.34789
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,precision,0.963163,0.697808,0.984103
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,f1,0.980343,0.820373,0.990984
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,mcc,0.974709,0.827803,0.985022
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,false_alerts_per_day,647.04,423.757,906.895
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,episode_detection,0.968421,0.905263,1
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,episode_ttd_median_s,0.114562,0.0041412,2.48339
+CIC-IDS2017,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,packets_mean,2.82787,2.59831,3.04356
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,detection,0.998029,0.97813,0.999976
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,far_over_alpha,1.1666,0.961336,1.42866
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,precision,0.961656,0.68446,0.983655
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,f1,0.979505,0.805419,0.991434
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,mcc,0.973636,0.81094,0.985736
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,false_alerts_per_day,674.48,420.797,980.824
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,episode_detection,1,1,1
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,episode_ttd_median_s,0.001001,0.000859,0.11987
+CIC-IDS2017,value,0.01,"Fixed-k RF, k = 3",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,detection,0.998029,0.97813,0.999976
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,far_over_alpha,1.1666,0.961336,1.42866
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,precision,0.961656,0.68446,0.983655
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,f1,0.979505,0.805419,0.991434
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,mcc,0.973636,0.81094,0.985736
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,false_alerts_per_day,674.48,420.797,980.824
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,episode_detection,1,1,1
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,episode_ttd_median_s,0.001001,0.000859,0.11987
+CIC-IDS2017,value,0.01,"Fixed-k RF, k on validation (max detection)",,packets_mean,2.47208,2.34339,2.59128
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",detection,0.834888,0.609183,0.984615
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_detection,0.557895,0.326053,0.768421
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_ttd_median_s,-0.405709,-8.04117,0.0007366
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",detection,0.240571,0.0065936,0.595175
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_detection,0.0210526,0,0.0631579
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_ttd_median_s,-4e-05,-0.117562,0
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",detection,0.224232,0.00230353,0.561076
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_detection,-0.0210526,-0.0631579,0
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_ttd_median_s,-0.149767,-5.1088,-0.00168347
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",detection,0.224603,0.00454976,0.559451
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_detection,0.0105263,-0.0631579,0.0947368
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_ttd_median_s,-4.89321,-6.29767,-1.41834
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",detection,0.221334,0.00431587,0.551042
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_detection,-0.0105263,-0.0631579,0.0315789
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_ttd_median_s,-0.522816,-3.54003,-0.0163033
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",detection,0.221601,0.00328033,0.553264
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_detection,-0.0210526,-0.0631579,0
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_ttd_median_s,-0.131407,-2.99594,-0.00148127
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",detection,0.221233,0.00365233,0.551902
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_detection,-0.0105263,-0.0631579,0.0315789
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_ttd_median_s,-0.449221,-3.10359,-0.0132193
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",detection,0.310625,0.026098,0.725739
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",episode_detection,-0.0210526,-0.0631579,0
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",episode_ttd_median_s,-1.36e-05,-0.0774085,0.00015302
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",detection,0.250232,0.028762,0.566428
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_detection,0.210526,0.0526316,0.421053
+CIC-IDS2017,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-3.6744,-5.3256,-0.115963
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",detection,0.070054,-0.0537315,0.132877
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",episode_detection,-0.0421053,-0.126316,0
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",episode_ttd_median_s,2.64e-05,0,0.0475808
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",detection,0.0288981,0.0077391,0.0567807
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",episode_detection,0.221053,0.0526316,0.410526
+CIC-IDS2017,diff,0.001,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-3.15159,-4.1317,-0.0188116
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",detection,0.56131,0.0546935,0.922082
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_detection,0.178947,0.0210526,0.357895
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_ttd_median_s,-0.70525,-13.9048,0.000333752
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",detection,-0.00271399,-0.0206746,-0.000522234
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_detection,-0.0736842,-0.2,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_ttd_median_s,-0.0001216,-0.118883,-4.4e-06
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",detection,-0.00392231,-0.0217701,-0.00177635
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_detection,-0.0421053,-0.105263,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_ttd_median_s,-0.183443,-4.99946,-0.00344049
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",detection,-0.00331815,-0.0213269,-0.00153424
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_detection,-0.0315789,-0.0842105,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_ttd_median_s,-4.49592,-5.32372,-0.114002
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",detection,-0.00271399,-0.0206746,-0.000522234
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_detection,-0.0736842,-0.2,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_ttd_median_s,-0.0001216,-0.118883,-4.4e-06
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",detection,-0.00271399,-0.0206746,-0.000522234
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_detection,-0.0736842,-0.2,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_ttd_median_s,-0.0001216,-0.118883,-4.4e-06
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",detection,-0.00393175,-0.0218793,-0.00178311
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_detection,-0.0947368,-0.221053,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_ttd_median_s,-0.113715,-2.48252,-0.00329375
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",detection,-0.00381375,-0.0136342,0.00977398
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",episode_detection,-0.126316,-0.284211,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",episode_ttd_median_s,-0.0001546,-0.119084,-9.4e-06
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",detection,-0.00381375,-0.0136342,0.00977398
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_detection,-0.126316,-0.284211,0
+CIC-IDS2017,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-0.0001546,-0.119084,-9.4e-06
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",detection,-0.00109976,-0.00687425,0.0190219
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",episode_detection,-0.0526316,-0.157895,0
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k = 3","Fixed-k RF, k = 3",episode_ttd_median_s,-3.3e-05,-0.0549405,0
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",detection,-0.00109976,-0.00687425,0.0190219
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",episode_detection,-0.0526316,-0.157895,0
+CIC-IDS2017,diff,0.01,"Fixed-k LightGBM, k on validation (max detection)","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-3.3e-05,-0.0549405,0
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 1",,detection,0.483821,0.374379,0.607978
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 1",,far_over_alpha_benign_final,0.159305,0.0932764,0.233238
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 1",,far_over_alpha_background,3.65799,0.992143,8.00073
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 1",,episode_detection,0.501887,0.411994,0.592593
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 1",,episode_ttd_median_s,6.09324,0,40.7416
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 1",detection,0.317937,0.224687,0.411824
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 1",episode_detection,0.392453,0.304348,0.487513
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 1",episode_ttd_median_s,-0.532939,-33.5616,5.33485
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 2",,detection,0.558894,0.43194,0.67758
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 2",,far_over_alpha_benign_final,0.233979,0.0862208,0.407497
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 2",,far_over_alpha_background,1.9074,1.14912,2.76801
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 2",,episode_detection,0.520755,0.423523,0.611133
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 2",,episode_ttd_median_s,8.17405,3.73934,16.2652
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",detection,0.242864,0.116406,0.376326
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_detection,0.373585,0.293617,0.465306
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_ttd_median_s,-2.61376,-10.17,1.82241
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 3",,detection,0.730905,0.611617,0.829994
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 3",,far_over_alpha_benign_final,0.0124457,0,0.0382547
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 3",,far_over_alpha_background,3.83441,1.85359,6.56449
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 3",,episode_detection,0.807547,0.740733,0.870192
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 3",,episode_ttd_median_s,11.5017,5.57336,18.3174
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",detection,0.0708532,-0.000377241,0.147153
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_detection,0.0867925,0.0618182,0.121569
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_ttd_median_s,-5.9414,-11.498,-0.810977
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 5",,detection,0.767376,0.642996,0.868369
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 5",,far_over_alpha_benign_final,0.017424,0,0.0479334
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 5",,far_over_alpha_background,3.6972,1.69015,6.4505
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 5",,episode_detection,0.830189,0.767982,0.890005
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 5",,episode_ttd_median_s,16.851,6.73576,27.9529
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",detection,0.0343817,-0.0540841,0.120627
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_detection,0.064151,0.05,0.081838
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_ttd_median_s,-11.2907,-21.2471,-2.11504
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 10",,detection,0.804044,0.67523,0.895006
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 10",,far_over_alpha_benign_final,0.0721851,0.0364523,0.114745
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 10",,far_over_alpha_background,3.84044,1.65877,6.86137
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 10",,episode_detection,0.898113,0.835289,0.956383
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k = 10",,episode_ttd_median_s,18.12,6.32572,31.3035
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",detection,-0.00228611,-0.0814152,0.0583136
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_detection,-0.00377357,-0.00454545,-0.00317466
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_ttd_median_s,-12.5597,-23.2189,-1.82192
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,detection,0.799165,0.672373,0.889648
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha_benign_final,0.0746742,0.0392192,0.114742
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha_background,3.88643,1.66324,6.98082
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,episode_detection,0.89434,0.831111,0.952748
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (max detection)",,episode_ttd_median_s,16.5131,5.76863,29.0418
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",detection,0.00259282,-0.0785064,0.0655653
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_detection,0,-1.19209e-07,0
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_ttd_median_s,-10.9528,-21.8179,-0.804805
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,detection,0.797303,0.671181,0.892772
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha_benign_final,0.034848,0.0124373,0.0637814
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha_background,3.80199,1.67305,6.71245
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,episode_detection,0.871698,0.807143,0.93094
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, k on validation (smallest k)",,episode_ttd_median_s,14.8706,6.31805,26.3779
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",detection,0.0044545,-0.0809722,0.0821211
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_detection,0.0226415,0.0190477,0.0272728
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_ttd_median_s,-9.31028,-18.8889,-2.55695
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,detection,0.806377,0.680912,0.895218
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha_benign_final,0.0647177,0.0323465,0.100993
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha_background,3.83667,1.65503,6.86205
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,episode_detection,0.886792,0.822222,0.945479
+CIC-IoT-2023,value,0.001,"Fixed-k LightGBM, oracle k (upper bound)",,episode_ttd_median_s,16.2394,6.20223,26.8888
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",detection,-0.00461943,-0.0846307,0.0560381
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_detection,0.0075472,0.00634927,0.0090909
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_ttd_median_s,-10.6791,-18.7596,-1.83466
+CIC-IoT-2023,value,0.001,"Cascade, static CRC",,detection,0.801758,0.682098,0.906654
+CIC-IoT-2023,value,0.001,"Cascade, static CRC",,far_over_alpha_benign_final,0.179218,0.106911,0.261638
+CIC-IoT-2023,value,0.001,"Cascade, static CRC",,far_over_alpha_background,2.22782,0.944336,4.19765
+CIC-IoT-2023,value,0.001,"Cascade, static CRC",,episode_detection,0.89434,0.831111,0.952748
+CIC-IoT-2023,value,0.001,"Cascade, static CRC",,episode_ttd_median_s,5.5603,2.26698,10.5201
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k = 3",,detection,0.29074,0.229303,0.356981
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k = 3",,far_over_alpha_benign_final,0.497828,0.416275,0.587777
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k = 3",,far_over_alpha_background,1.39097,1.03678,1.73568
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k = 3",,episode_detection,0.830189,0.768627,0.889655
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k = 3",,episode_ttd_median_s,17.9351,10.7173,24.2951
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",detection,0.511017,0.436208,0.584827
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",episode_detection,0.0641509,0.026083,0.103846
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k = 3",episode_ttd_median_s,-12.3748,-17.8985,-5.94647
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k on validation (max detection)",,detection,0.701958,0.573379,0.817582
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k on validation (max detection)",,far_over_alpha_benign_final,0.428132,0.335758,0.52967
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k on validation (max detection)",,far_over_alpha_background,3.55622,1.55052,6.27104
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k on validation (max detection)",,episode_detection,0.875472,0.82,0.923091
+CIC-IoT-2023,value,0.001,"Fixed-k RF, k on validation (max detection)",,episode_ttd_median_s,17.7923,6.55698,31.2561
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",detection,0.0997997,-0.0206328,0.216636
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_detection,0.018868,-0.025,0.0618181
+CIC-IoT-2023,diff,0.001,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-12.232,-24.2313,-2.19032
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 1",,detection,0.520599,0.414987,0.635636
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 1",,far_over_alpha_benign_final,0.821665,0.737018,0.903068
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 1",,far_over_alpha_background,1.58036,0.903805,2.66759
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 1",,episode_detection,0.807547,0.741529,0.868019
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 1",,episode_ttd_median_s,1.04898,0.0920713,6.92464
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 1",detection,0.458082,0.342512,0.563429
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 1",episode_detection,0.109434,0.073077,0.153578
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 1",episode_ttd_median_s,-0.356143,-3.95939,4.43798
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 2",,detection,0.691922,0.606171,0.775279
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 2",,far_over_alpha_benign_final,0.578227,0.551529,0.606752
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 2",,far_over_alpha_background,1.94623,1.15234,3.15116
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 2",,episode_detection,0.773585,0.7,0.84
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 2",,episode_ttd_median_s,7.25714,4.25289,14.2945
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",detection,0.286759,0.204465,0.370207
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_detection,0.143396,0.103704,0.195462
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 2",episode_ttd_median_s,-6.56431,-11.5093,-1.74697
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 3",,detection,0.882461,0.812269,0.939584
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 3",,far_over_alpha_benign_final,0.142877,0.11142,0.174024
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 3",,far_over_alpha_background,2.33834,1.13296,4.29751
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 3",,episode_detection,0.916981,0.863991,0.966667
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 3",,episode_ttd_median_s,6.6756,4.07075,11.2729
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",detection,0.09622,0.0374934,0.168319
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_detection,0,-0.0163265,0.0250001
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 3",episode_ttd_median_s,-5.98276,-8.75596,-1.6579
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 5",,detection,0.891163,0.820487,0.945997
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 5",,far_over_alpha_benign_final,0.158558,0.130106,0.186365
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 5",,far_over_alpha_background,2.59445,1.22294,4.83455
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 5",,episode_detection,0.939623,0.884615,0.992
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 5",,episode_ttd_median_s,8.25896,5.56383,17.1984
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",detection,0.0875177,0.0313497,0.160806
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_detection,-0.0226415,-0.0318181,-0.0169491
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 5",episode_ttd_median_s,-7.56612,-13.8662,-4.35562
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 10",,detection,0.899063,0.82371,0.95011
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 10",,far_over_alpha_benign_final,0.178969,0.14181,0.217856
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 10",,far_over_alpha_background,2.5998,1.21684,4.86444
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 10",,episode_detection,0.935849,0.879309,0.990482
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k = 10",,episode_ttd_median_s,11.7431,5.4285,21.7075
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",detection,0.0796183,0.0299468,0.153558
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_detection,-0.018868,-0.0291667,-0.00800002
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k = 10",episode_ttd_median_s,-11.0503,-17.6838,-4.9191
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,detection,0.897763,0.824771,0.948803
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha_benign_final,0.193157,0.156708,0.230305
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,far_over_alpha_background,2.59618,1.21423,4.85836
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,episode_detection,0.935849,0.879309,0.990482
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (max detection)",,episode_ttd_median_s,8.02062,5.20772,18.5052
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",detection,0.0809178,0.0320605,0.154241
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_detection,-0.018868,-0.0291667,-0.00800002
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (max detection)",episode_ttd_median_s,-7.32778,-15.9696,-4.23152
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,detection,0.874405,0.797399,0.947577
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha_benign_final,0.168515,0.13857,0.198361
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,far_over_alpha_background,2.51204,1.21513,4.6287
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,episode_detection,0.939623,0.889792,0.986446
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, k on validation (smallest k)",,episode_ttd_median_s,6.43614,5.24143,14.9729
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",detection,0.104276,0.0286537,0.184319
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_detection,-0.0226415,-0.032655,-0.0117591
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, k on validation (smallest k)",episode_ttd_median_s,-5.7433,-11.7042,-3.41241
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,detection,0.904478,0.830982,0.954811
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha_benign_final,0.184445,0.150564,0.216562
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,far_over_alpha_background,2.58819,1.21467,4.83488
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,episode_detection,0.94717,0.896769,0.995241
+CIC-IoT-2023,value,0.01,"Fixed-k LightGBM, oracle k (upper bound)",,episode_ttd_median_s,8.98415,5.26495,17.1886
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",detection,0.0742028,0.0256077,0.148294
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_detection,-0.0301888,-0.0391304,-0.0237288
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k LightGBM, oracle k (upper bound)",episode_ttd_median_s,-8.29131,-14.2691,-4.60481
+CIC-IoT-2023,value,0.01,"Cascade, static CRC",,detection,0.978681,0.966246,0.987396
+CIC-IoT-2023,value,0.01,"Cascade, static CRC",,far_over_alpha_benign_final,0.215062,0.181794,0.246529
+CIC-IoT-2023,value,0.01,"Cascade, static CRC",,far_over_alpha_background,2.92722,1.26828,5.61511
+CIC-IoT-2023,value,0.01,"Cascade, static CRC",,episode_detection,0.916981,0.862222,0.96736
+CIC-IoT-2023,value,0.01,"Cascade, static CRC",,episode_ttd_median_s,0.692837,0.219501,7.38571
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k = 3",,detection,0.886623,0.80678,0.945872
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k = 3",,far_over_alpha_benign_final,0.312885,0.280757,0.346606
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k = 3",,far_over_alpha_background,2.54439,1.10253,4.88493
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k = 3",,episode_detection,0.958491,0.933333,0.981132
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k = 3",,episode_ttd_median_s,8.24884,5.32934,14.4932
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",detection,0.0920582,0.0352554,0.171695
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",episode_detection,-0.0415094,-0.083341,-0.00740737
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k = 3",episode_ttd_median_s,-7.556,-12.1806,-3.44716
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k on validation (max detection)",,detection,0.860601,0.771587,0.93376
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k on validation (max detection)",,far_over_alpha_benign_final,0.286251,0.2432,0.327166
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k on validation (max detection)",,far_over_alpha_background,2.66893,1.04745,5.32423
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k on validation (max detection)",,episode_detection,0.94717,0.926917,0.962264
+CIC-IoT-2023,value,0.01,"Fixed-k RF, k on validation (max detection)",,episode_ttd_median_s,12.3977,5.9835,21.4026
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",detection,0.11808,0.0479675,0.20161
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_detection,-0.0301888,-0.0703758,0.00871083
+CIC-IoT-2023,diff,0.01,"Cascade, static CRC","Fixed-k RF, k on validation (max detection)",episode_ttd_median_s,-11.7048,-18.1609,-5.30684

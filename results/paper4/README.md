@@ -1,6 +1,6 @@
 # results/paper4: tables and figures for Paper 4 (Computer Networks)
 
-`scripts/paper4_package.py` builds everything here except T11 and T12 (see their entries) from saved results; there was no training and no model inference. The commit is given in `results/MANIFEST.md` and in the archive name.
+`scripts/paper4_package.py` builds everything here except T11 to T14 (see their entries) from saved results; there was no training and no model inference. The commit is given in `results/MANIFEST.md` and in the archive name.
 
 - **Main model:** `cic2017_dedup_notiming_k2`, with no timing features at k ≤ 2.
 - **Stage 2:** LightGBM only (`stage2.score: lgbm`). The saved models were re-evaluated on 2026-12-09; nothing was retrained.
@@ -99,6 +99,20 @@
 - **Evaluations:** all flows; attack and benign flows reweighted to the same handshake RTT mix without recalibration; RTT-matched and recalibrated (static CRC abstains there at α = 0.1%, see T2).
 - **Settings:** static CRC, Stage 2 = LightGBM only, 5 seeds. **Script:** `scripts/rttnorm_eval.py`.
 
+**T13. Fixed-k LightGBM baseline (both datasets)**
+
+- **Question:** how much of the cascade's lead over the fixed-k random forest is due to the model family. The baseline is the cascade's own Stage 1 LightGBM model at packet k with the same features and the same alpha-matched conformal threshold; shorter flows are scored at their last packet. Saved models, no training, 5 seeds.
+- `T13a_fixed_k_lightgbm.csv`: values and paired differences with 95% bootstrap CIs (units as in T0a and T0b). `row` = `value` or `diff` (`method` minus `minus`).
+- `T13b_fixed_k_lightgbm_by_k.csv`: validation and test detection and FAR for k = 1 to 10.
+- `T13c_matched_far_lightgbm.csv`: test detection at the cascade's observed FAR for every k (columns `far` and `cascade`).
+- **Scripts:** `scripts/fixed_k_lgbm_cic.py`, `scripts/fixed_k_lgbm_ciciot.py`, then `scripts/fixed_k_lgbm_tables.py`.
+
+**T14. `T14_cpu_cost.csv`: CPU time per flow, cascade vs full-flow LightGBM**
+
+- **Unit:** microseconds per flow on one thread (µs per flow ÷ 1,000 = CPU-seconds per 1,000 flows), CIC-IDS2017 test set, α = 0.1%, one row per seed and the mean.
+- **Method:** both are timed in the same run with the same per-packet feature code. Full-flow updates beyond packet 20 are extrapolated from packets 11 to 20. Packet capture is excluded. The replay uses the union-bound thresholds, as in `src/cascade/replay.py`.
+- **Script:** `scripts/cpu_vs_full_flow.py` (idle machine, one pinned core), then `scripts/fixed_k_lgbm_tables.py`.
+
 ## Figures (`figures/`)
 
 Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG preview and a `_data.csv` holding the plotted numbers.
@@ -112,6 +126,7 @@ Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG previe
 | Cascade / ACI (ours) | blue | circle | solid |
 | Guida et al. RF, k = 3 (legend: "Fixed-k RF, k = 3") | orange | square | dashed |
 | Guida et al. RF, k chosen on validation (legend: "Fixed-k RF, k chosen on validation") | green | triangle | dash-dot |
+| Fixed-k LightGBM, k chosen on validation | purple | plus | dash-dot |
 | Full-flow LightGBM | yellow | diamond | dotted |
 | TRIAGE | pink | inverted triangle | — |
 | Static conformal | pink | inverted triangle | dashed |
@@ -127,7 +142,7 @@ Each figure is a vector PDF (fonts embedded, TrueType) with a 300 dpi PNG previe
 **F1. `F1_detection_vs_observed_far` (full width): detection vs observed FAR**
 
 - **Axes:** detection against observed FAR, with a log x-axis.
-- **Series:** cascade vs Guida k = 3, Guida with k chosen on validation (max-detection rule) and full-flow LightGBM.
+- **Series:** cascade vs Guida k = 3, Guida and fixed-k LightGBM with k chosen on validation (max-detection rule), and full-flow LightGBM.
 - **Panels:** one per dataset.
 - **Calibration:** the cascade uses static CRC on both datasets.
 - **Crossover:** the cascade vs Guida k = 3 crossover is marked. It occurs on CIC-IDS2017 at 3.2e-3; CIC-IoT has none in the grid.

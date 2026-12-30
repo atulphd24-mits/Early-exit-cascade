@@ -39,6 +39,7 @@ STYLE = {
     "cascade":     dict(color="#2a78d6", marker="o", ls="-"),
     "guida3":      dict(color="#eb6834", marker="s", ls="--"),
     "guida_val":   dict(color="#1baf7a", marker="^", ls="-."),
+    "lgbm_val":    dict(color="#7b52c1", marker="P", ls=(0, (4, 1, 1, 1))),
     "full_flow":   dict(color="#eda100", marker="D", ls=":"),
     "triage":      dict(color="#e87ba4", marker="v", ls=(0, (5, 1, 1, 1, 1, 1))),
     "static":      dict(color="#e87ba4", marker="v", ls="--"),
@@ -566,6 +567,7 @@ def f1_detection_vs_far():
     cic = {"far": g["cascade_far"].to_numpy(), "cascade": g["cascade_detection"].to_numpy(),
            "guida3": g["Guida k=3: detection"].to_numpy(), "guida_val": g[val].to_numpy(),
            "ff_far": ff["fpr_mean"].to_numpy(), "ff_det": ff["detection_mean"].to_numpy(),
+           "lgbm_val": _rd("fixed_k_lgbm/cic_curve.csv").sort_values("far")["LGBM val max"].to_numpy(),
            "title": "(a) CIC-IDS2017 (static CRC)"}
     # CIC-IoT-2023: static pooled CRC; full-flow = Stage 2 LightGBM on all test flows (one alpha = 0.5%)
     c = _rd("ciciot2023/report/matched_far_curve.csv")
@@ -576,23 +578,25 @@ def f1_detection_vs_far():
            "guida3": c["Guida k=3: detection"].to_numpy(),
            "guida_val": c["Guida, k on validation (max detection): detection"].to_numpy(),
            "ff_far": np.array([s2["far"].mean()]), "ff_det": np.array([s2["detection_rate"].mean()]),
+           "lgbm_val": _rd("fixed_k_lgbm/iot_curve.csv").sort_values("far")["LGBM val max"].to_numpy(),
            "title": "(b) CIC-IoT-2023 (static pooled CRC)"}
     _draw_f1(cic, iot)
 
 
 def _draw_f1(cic, iot):
     rows = []
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 6.0 * CM), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(W2, 6.5 * CM), sharey=True)
     for ax, (ds, p) in zip(axes, (("CIC-IDS2017", cic), ("CIC-IoT-2023", iot))):
         _line(ax, p["far"], p["cascade"], "cascade", "Cascade (ours)", me=3)
         _line(ax, p["far"], p["guida3"], "guida3", "Fixed-k RF, k = 3", me=3)
         _line(ax, p["far"], p["guida_val"], "guida_val", "Fixed-k RF, k chosen on validation", me=3)
+        _line(ax, p["far"], p["lgbm_val"], "lgbm_val", "Fixed-k LightGBM, k chosen on validation", me=3)
         st = STYLE["full_flow"]
         ax.plot(p["ff_far"], p["ff_det"], color=st["color"], marker=st["marker"], ls=st["ls"] if len(p["ff_far"]) > 1
                 else "none", markersize=4.5, label="Full-flow LightGBM")
         for x in _crossings(p["far"], p["cascade"], p["guida3"]):
             ax.axvline(x, color=INK_2, lw=0.7, ls=(0, (1, 1.5)))
-            ax.annotate(f"crossover with\nk = 3 at {x:.1e}", (x, 0.08), xytext=(3, 0), textcoords="offset points",
+            ax.annotate(f"crossover with\nRF, k = 3 at {x:.1e}", (x, 0.08), xytext=(3, 0), textcoords="offset points",
                         fontsize=6.3, color=INK, va="bottom")
         ax.set_xscale("log")
         ax.set_title(p["title"], loc="left")
@@ -600,15 +604,16 @@ def _draw_f1(cic, iot):
         ax.set_ylim(0, 1.02)
         for i in range(len(p["far"])):
             rows.append({"dataset": ds, "observed_far": p["far"][i], "cascade": p["cascade"][i],
-                         "guida_k3": p["guida3"][i], "guida_validation_k_max_detection": p["guida_val"][i]})
+                         "guida_k3": p["guida3"][i], "guida_validation_k_max_detection": p["guida_val"][i],
+                         "lightgbm_validation_k_max_detection": p["lgbm_val"][i]})
         for x, y in zip(p["ff_far"], p["ff_det"]):
             rows.append({"dataset": ds, "observed_far": x, "full_flow_lightgbm": y})
         for x in _crossings(p["far"], p["cascade"], p["guida3"]):
             rows.append({"dataset": ds, "observed_far": x, "crossover_cascade_vs_guida_k3": True})
     axes[0].set_ylabel("Attack-flow detection rate")
     h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(w_pad=1.0, rect=(0, 0.08, 1, 1))
+    fig.legend(h, lab, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(w_pad=1.0, rect=(0, 0.13, 1, 1))
     _save(fig, "F1_detection_vs_observed_far", pd.DataFrame(rows))
 
 
