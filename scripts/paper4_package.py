@@ -585,23 +585,38 @@ def f1_detection_vs_far():
 
 def _draw_f1(cic, iot):
     rows = []
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 6.5 * CM), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(W2, 7.6 * CM), sharey=True)
     for ax, (ds, p) in zip(axes, (("CIC-IDS2017", cic), ("CIC-IoT-2023", iot))):
-        _line(ax, p["far"], p["cascade"], "cascade", "Cascade (ours)", me=3)
-        _line(ax, p["far"], p["guida3"], "guida3", "Fixed-k RF, k = 3", me=3)
-        _line(ax, p["far"], p["guida_val"], "guida_val", "Fixed-k RF, k chosen on validation", me=3)
-        _line(ax, p["far"], p["lgbm_val"], "lgbm_val", "Fixed-k LightGBM, k chosen on validation", me=3)
+        # markers staggered (each series starts at another point), so that they do not sit on top of each other
+        series = (("cascade", "cascade", "Cascade (ours)"), ("guida3", "guida3", "Fixed-k RF, k = 3"),
+                  ("guida_val", "guida_val", "Fixed-k RF, k chosen on validation"),
+                  ("lgbm_val", "lgbm_val", "Fixed-k LightGBM, k chosen on validation"))
         st = STYLE["full_flow"]
-        ax.plot(p["ff_far"], p["ff_det"], color=st["color"], marker=st["marker"], ls=st["ls"] if len(p["ff_far"]) > 1
-                else "none", markersize=4.5, label="Full-flow LightGBM")
+
+        def curves(a, every, ms):
+            for n, (key, sty, lab) in enumerate(series):
+                _line(a, p["far"], p[key], sty, lab, me=(n, every), ms=ms, lw=1.1)
+            a.plot(p["ff_far"], p["ff_det"], color=st["color"], marker=st["marker"], mfc="white", mew=0.9, zorder=4,
+                   ls=st["ls"] if len(p["ff_far"]) > 1 else "none", markersize=ms + 0.6, label="Full-flow LightGBM")
+            a.set_xscale("log")
+
+        curves(ax, 5, 3.2)
+        if ds == "CIC-IDS2017":     # above 98% the curves coincide on the full axis: enlarge that part
+            ax.add_patch(plt.Rectangle((0.475, 0.02), 0.52, 0.76, transform=ax.transAxes, fc="white", ec="none", zorder=2.5))
+            z = ax.inset_axes([0.595, 0.13, 0.39, 0.56], zorder=5)
+            curves(z, 5, 2.6)
+            z.set_xlim(1.1e-3, 0.13)
+            z.set_ylim(0.985, 1.0008)
+            z.set_yticks([0.985, 0.99, 0.995, 1.0], ["0.985", "0.990", "0.995", "1.000"])
+            z.tick_params(labelsize=6)
+            z.set_title("Enlarged: 0.985 to 1.0", loc="left", fontsize=6.5, pad=2)
         for x in _crossings(p["far"], p["cascade"], p["guida3"]):
             ax.axvline(x, color=INK_2, lw=0.7, ls=(0, (1, 1.5)))
-            ax.annotate(f"crossover with\nRF, k = 3 at {x:.1e}", (x, 0.08), xytext=(3, 0), textcoords="offset points",
-                        fontsize=6.3, color=INK, va="bottom")
-        ax.set_xscale("log")
+            ax.annotate(f"crossover with\nRF, k = 3 at {x:.1e}", (x, 0.05), xytext=(-3, 0), textcoords="offset points",
+                        fontsize=6.3, color=INK, va="bottom", ha="right")
         ax.set_title(p["title"], loc="left")
         ax.set_xlabel("Observed false-alarm rate on test benign flows")
-        ax.set_ylim(0, 1.02)
+        ax.set_ylim(0, 1.04)
         for i in range(len(p["far"])):
             rows.append({"dataset": ds, "observed_far": p["far"][i], "cascade": p["cascade"][i],
                          "guida_k3": p["guida3"][i], "guida_validation_k_max_detection": p["guida_val"][i],
@@ -613,7 +628,7 @@ def _draw_f1(cic, iot):
     axes[0].set_ylabel("Attack-flow detection rate")
     h, lab = axes[0].get_legend_handles_labels()
     fig.legend(h, lab, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(w_pad=1.0, rect=(0, 0.13, 1, 1))
+    fig.tight_layout(w_pad=1.0, rect=(0, 0.11, 1, 1))
     _save(fig, "F1_detection_vs_observed_far", pd.DataFrame(rows))
 
 
@@ -642,7 +657,7 @@ def _draw_f2(d):
     # share of episodes detected: from the headline table, so figure and table cannot disagree
     t0 = pd.read_csv(os.path.join(TAB, "T0a_headline_cic2017.csv"))
     t0 = t0[(t0["alpha"].isna()) | np.isclose(t0["alpha"], 0.001)].set_index("method")["episode_detection"]
-    fig, (ax, bx) = plt.subplots(2, 1, figsize=(W1, 8.6 * CM), sharex=True, height_ratios=(1.5, 1))
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(W1, 10.4 * CM), sharex=True, height_ratios=(1.2, 1))
     c = d[d["kind"] == "per-episode"].sort_values("ttd_ms")
     st = STYLE["cascade"]
     ax.step(np.r_[c["ttd_ms"], 2e4], np.r_[c["cdf"], c["cdf"].iloc[-1]], where="post", color=st["color"], lw=1.3)
@@ -658,7 +673,7 @@ def _draw_f2(d):
     for y, (key, meth, tname, lab) in enumerate(pick):
         r, st = m.loc[meth], STYLE[key]
         bx.errorbar([r["ttd_ms"]], [y], xerr=[[r["ttd_ms"] - r["ci_lo_ms"]], [r["ci_hi_ms"] - r["ttd_ms"]]],
-                    color=st["color"], marker=st["marker"], ls="none", capsize=2, markersize=4.5)
+                    color=st["color"], marker=st["marker"], ls="none", capsize=3, markersize=3.6, elinewidth=1)
         names.append(f"{lab}\ndetects {t0[tname] * 100:.0f}%")
     bx.set_yticks(range(len(pick)), names, fontsize=6.3)
     bx.set_ylim(len(pick) - 0.5, -0.5)
@@ -666,7 +681,7 @@ def _draw_f2(d):
     bx.set_xscale("log")
     bx.set_xlim(0.03, 2e4)
     bx.set_xlabel("Episode time to detect (ms)")
-    fig.tight_layout(h_pad=0.8)
+    fig.tight_layout(h_pad=2.0)
     _save(fig, "F2_episode_ttd_cdf", d)
 
 
