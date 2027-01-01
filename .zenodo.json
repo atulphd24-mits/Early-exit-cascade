@@ -1,0 +1,13 @@
+{
+  "title": "Code and results for \"Deciding per Packet under a False-alarm Budget: A Conformal Early-Exit Cascade for Network Intrusion Detection\"",
+  "upload_type": "software",
+  "description": "<p>Code, configurations, labelling rules, result tables and figures for the paper \"Deciding per Packet under a False-alarm Budget: A Conformal Early-Exit Cascade for Network Intrusion Detection\", submitted to Computer Networks.</p>",
+  "creators": [
+    {"name": "Chauhan, Atul Kumar", "affiliation": "Department of Computer Science and Engineering, Madhav Institute of Technology and Science, Gwalior, India"},
+    {"name": "Jadon, R.S.", "affiliation": "Department of Computer Science and Engineering, Madhav Institute of Technology and Science, Gwalior, India"},
+    {"name": "Ahmad, Mir Shahnawaz", "affiliation": "Centre for Artificial Intelligence, Madhav Institute of Technology and Science, Gwalior, India"}
+  ],
+  "license": "CC-BY-4.0",
+  "access_right": "open",
+  "keywords": ["intrusion detection", "early detection", "conformal prediction", "conformal risk control", "early exit", "false-alarm control"]
+}
